@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import {
   AnalyseResultaat,
   MateriaalconstanteMethode,
@@ -69,6 +69,7 @@ export default function App() {
   const [showConfig, setShowConfig] = useState<boolean>(false);
   const [tableFilterRequest, setTableFilterRequest] = useState<{ zone: string; seq: number } | null>(null);
   const [isCinemaIntroOpen, setIsCinemaIntroOpen] = useState<boolean>(true);
+  const dossierReqIdRef = useRef<number>(0);
 
   const schade1Zone: VoertuigZone = data?.schade1Zone || 'voorzijde';
   const schade2Zone: VoertuigZone =
@@ -198,8 +199,27 @@ export default function App() {
     const newMap = new Map(newRegels.map(r => [r.id, r]));
     const added = newRegels.filter(r => !prevMap.has(r.id));
     const removed = prevRegels.filter(r => !newMap.has(r.id));
+    const modified: Array<{ prev: CalculatieRegel; next: CalculatieRegel }> = [];
+    for (const nextRow of newRegels) {
+      const prevRow = prevMap.get(nextRow.id);
+      if (!prevRow) continue;
+      if (
+        prevRow.itemType !== nextRow.itemType ||
+        prevRow.onderdeelPrijs !== nextRow.onderdeelPrijs ||
+        prevRow.arbeidPlaatwerkAE !== nextRow.arbeidPlaatwerkAE ||
+        prevRow.arbeidPlaatwerkUren !== nextRow.arbeidPlaatwerkUren ||
+        prevRow.arbeidDemontageAE !== nextRow.arbeidDemontageAE ||
+        prevRow.arbeidDemontageUren !== nextRow.arbeidDemontageUren ||
+        prevRow.spuittijdAE !== nextRow.spuittijdAE ||
+        prevRow.spuittijdUren !== nextRow.spuittijdUren ||
+        prevRow.arbeidsloonBedrag !== nextRow.arbeidsloonBedrag ||
+        prevRow.spuitmateriaalBedrag !== nextRow.spuitmateriaalBedrag
+      ) {
+        modified.push({ prev: prevRow, next: nextRow });
+      }
+    }
 
-    if (added.length === 0 && removed.length === 0) {
+    if (added.length === 0 && removed.length === 0 && modified.length === 0) {
       return prevEind;
     }
 
@@ -267,6 +287,10 @@ export default function App() {
 
     added.forEach(r => applySign(r, 1));
     removed.forEach(r => applySign(r, -1));
+    modified.forEach(({ prev, next }) => {
+      applySign(prev, -1);
+      applySign(next, 1);
+    });
 
     const onderdelenNetto = Math.max(0, r2(prevEind.onderdelenNetto + dOnderdelen));
     const onderdelenBruto =
@@ -386,11 +410,15 @@ export default function App() {
     ) {
       const plaatPerAE = newTarieven.plaatwerktarief / 10;
       const demPerAE = newTarieven.demontagetarief / 10;
+      const getPlaatAE = (r: CalculatieRegel) =>
+        r.arbeidPlaatwerkAE !== undefined ? r.arbeidPlaatwerkAE : Math.round((r.arbeidPlaatwerkUren || 0) * 10);
+      const getDemAE = (r: CalculatieRegel) =>
+        r.arbeidDemontageAE !== undefined ? r.arbeidDemontageAE : Math.round((r.arbeidDemontageUren || 0) * 10);
       arbeidNetto = r2(
         data.regels
           .filter(r => r.itemType !== 'spuitwerk')
           .reduce(
-            (s, r) => s + (r.arbeidPlaatwerkAE || 0) * plaatPerAE + (r.arbeidDemontageAE || 0) * demPerAE,
+            (s, r) => s + getPlaatAE(r) * plaatPerAE + getDemAE(r) * demPerAE,
             0
           )
       );
@@ -402,9 +430,11 @@ export default function App() {
       r2((prevEind.spuitLoonTotaalAE || 0) * ((oldTar.spuittarief || 94) / 10));
     let spuitarbeidNetto = prevSpuitArbeid;
     if (newTarieven.spuittarief !== oldTar.spuittarief) {
+      const getSpuitAE = (r: CalculatieRegel) =>
+        r.spuittijdAE !== undefined ? r.spuittijdAE : Math.round((r.spuittijdUren || 0) * 10);
       const spuitLoonAE =
         prevEind.spuitLoonTotaalAE ||
-        (data.regels.reduce((s, r) => s + (r.spuittijdAE || 0), 0) +
+        (data.regels.reduce((s, r) => s + getSpuitAE(r), 0) +
           (prevEind.spuitVoorbereidingMetaalAE || 0) +
           (prevEind.spuitVoorbereidingKunststofAE || 0) +
           (prevEind.spuitVoorbereidingMeerlagenAE || 0));
@@ -553,6 +583,7 @@ export default function App() {
     setTableFilterRequest(null);
 
     // 2. RDW-gegevens + live marktvergelijking & ANWB Koerslijst asynchroon ophalen
+    const reqId = ++dossierReqIdRef.current;
     const plate = newData.meta?.kenteken;
     const cleanPlate = plate && plate !== 'ONBEKEND' ? plate.replace(/[^A-Za-z0-9]/g, '').toUpperCase() : '';
 
@@ -560,6 +591,7 @@ export default function App() {
       setIsRdwLoading(true);
       fetchRdwWithFallback(cleanPlate)
         .then((rdwData) => {
+          if (dossierReqIdRef.current !== reqId) return;
           const resolvedMerkModel =
             rdwData?.merk && rdwData?.handelsbenaming
               ? `${rdwData.merk} ${rdwData.handelsbenaming}`
@@ -568,7 +600,7 @@ export default function App() {
 
           if (rdwData) {
             setData(prev => {
-              if (!prev) return prev;
+              if (!prev || dossierReqIdRef.current !== reqId) return prev;
               return {
                 ...prev,
                 meta: {
@@ -590,7 +622,8 @@ export default function App() {
                 kilometerstand: newData.meta.kilometerstand ?? 0
               },
               rdwData || undefined,
-              cleanPlate
+              cleanPlate,
+              reqId
             );
           }
         })
@@ -598,7 +631,9 @@ export default function App() {
           console.warn('Achtergrond RDW-koppeling overgeslagen:', err);
         })
         .finally(() => {
-          setIsRdwLoading(false);
+          if (dossierReqIdRef.current === reqId) {
+            setIsRdwLoading(false);
+          }
         });
     } else if (newData.meta?.merkModel && newData.meta?.bouwjaar) {
       handleSearchMarkt(
@@ -608,12 +643,16 @@ export default function App() {
           kilometerstand: newData.meta.kilometerstand ?? 0
         },
         undefined,
-        newData.meta.kenteken
+        newData.meta.kenteken,
+        reqId
       );
     }
   };
 
   const handleNewCalculation = () => {
+    dossierReqIdRef.current += 1;
+    setIsRdwLoading(false);
+    setIsMarktLoading(false);
     setData(null);
     setMarktError(null);
     setMainTab('splitser');
@@ -623,9 +662,11 @@ export default function App() {
   const handleSearchMarkt = async (
     params: { kenteken?: string; merkModel: string; bouwjaar: number; kilometerstand: number },
     overrideRdw?: AnalyseResultaat['rdw'],
-    overrideKenteken?: string
+    overrideKenteken?: string,
+    expectedReqId?: number
   ) => {
     if (window.location.protocol === 'file:') return;
+    const reqId = expectedReqId ?? dossierReqIdRef.current;
     setIsMarktLoading(true);
     setMarktError(null);
     try {
@@ -702,8 +743,10 @@ export default function App() {
         }
       }
 
+      if (dossierReqIdRef.current !== reqId) return;
+
       setData(prev => {
-        if (!prev) return prev;
+        if (!prev || dossierReqIdRef.current !== reqId) return prev;
         return {
           ...prev,
           meta: {
@@ -717,9 +760,13 @@ export default function App() {
         };
       });
     } catch (err: any) {
-      setMarktError(err?.message || 'Kon marktvergelijking en ANWB Koerslijst niet ophalen.');
+      if (dossierReqIdRef.current === reqId) {
+        setMarktError(err?.message || 'Kon marktvergelijking en ANWB Koerslijst niet ophalen.');
+      }
     } finally {
-      setIsMarktLoading(false);
+      if (dossierReqIdRef.current === reqId) {
+        setIsMarktLoading(false);
+      }
     }
   };
 
@@ -727,9 +774,15 @@ export default function App() {
   const handleLookupPlate = async (kenteken: string) => {
     if (!kenteken) return;
     const cleanPlate = kenteken.trim().toUpperCase();
+    const compactPlate = cleanPlate.replace(/[^A-Za-z0-9]/g, '');
+    if (!compactPlate || compactPlate === 'ONBEKEND' || compactPlate.length < 5 || compactPlate.length > 8) {
+      return;
+    }
+    const reqId = ++dossierReqIdRef.current;
     setIsRdwLoading(true);
     try {
       const rdwData = await fetchRdwWithFallback(cleanPlate);
+      if (dossierReqIdRef.current !== reqId) return;
       const nextMerkModel =
         rdwData?.merk && rdwData?.handelsbenaming
           ? `${rdwData.merk} ${rdwData.handelsbenaming}`
@@ -739,7 +792,7 @@ export default function App() {
 
       if (rdwData) {
         setData(prev => {
-          if (!prev) return prev;
+          if (!prev || dossierReqIdRef.current !== reqId) return prev;
           return {
             ...prev,
             meta: {
@@ -756,7 +809,7 @@ export default function App() {
         });
       } else {
         setData(prev => {
-          if (!prev) return prev;
+          if (!prev || dossierReqIdRef.current !== reqId) return prev;
           return {
             ...prev,
             meta: {
@@ -776,13 +829,16 @@ export default function App() {
             kilometerstand: nextKm
           },
           rdwData || undefined,
-          rdwData?.geformatteerdKenteken || cleanPlate
+          rdwData?.geformatteerdKenteken || cleanPlate,
+          reqId
         );
       }
     } catch (e) {
       console.error('Fout bij opvragen RDW:', e);
     } finally {
-      setIsRdwLoading(false);
+      if (dossierReqIdRef.current === reqId) {
+        setIsRdwLoading(false);
+      }
     }
   };
 

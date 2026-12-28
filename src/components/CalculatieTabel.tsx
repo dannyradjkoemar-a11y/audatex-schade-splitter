@@ -100,6 +100,12 @@ export const CalculatieTabel: React.FC<CalculatieTabelProps> = ({
   const [newSpuittijdAE, setNewSpuittijdAE] = useState<number>(0);
 
   useEffect(() => {
+    if (!showAddRow) {
+      setNewSectie(schade1Zone);
+    }
+  }, [schade1Zone, showAddRow]);
+
+  useEffect(() => {
     if (requestedFilter) {
       setFilterSectie(requestedFilter.zone);
     }
@@ -463,10 +469,10 @@ export const CalculatieTabel: React.FC<CalculatieTabelProps> = ({
               <label className="block text-[11px] font-semibold text-slate-600 mb-1">Spuittijd (AE)</label>
               <input
                 type="number"
-                step="1"
+                step="0.1"
                 min="0"
                 value={newSpuittijdAE || ''}
-                onChange={(e) => setNewSpuittijdAE(parseFloat(e.target.value) || 0)}
+                onChange={(e) => setNewSpuittijdAE(Math.max(0, parseFloat(e.target.value) || 0))}
                 placeholder="bv. 18"
                 className="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5 text-xs text-slate-900 font-semibold focus:outline-none focus:border-blue-600"
               />
@@ -479,10 +485,10 @@ export const CalculatieTabel: React.FC<CalculatieTabelProps> = ({
               <label className="block text-[11px] font-semibold text-slate-600 mb-1">Plaatwerk (AE)</label>
               <input
                 type="number"
-                step="1"
+                step="0.1"
                 min="0"
                 value={newPlaatwerkAE || ''}
-                onChange={(e) => setNewPlaatwerkAE(parseFloat(e.target.value) || 0)}
+                onChange={(e) => setNewPlaatwerkAE(Math.max(0, parseFloat(e.target.value) || 0))}
                 placeholder="0"
                 className="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-blue-600"
               />
@@ -492,10 +498,10 @@ export const CalculatieTabel: React.FC<CalculatieTabelProps> = ({
               <label className="block text-[11px] font-semibold text-slate-600 mb-1">De/Mont (AE)</label>
               <input
                 type="number"
-                step="1"
+                step="0.1"
                 min="0"
                 value={newDemontageAE || ''}
-                onChange={(e) => setNewDemontageAE(parseFloat(e.target.value) || 0)}
+                onChange={(e) => setNewDemontageAE(Math.max(0, parseFloat(e.target.value) || 0))}
                 placeholder="0"
                 className="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-blue-600"
               />
@@ -505,10 +511,10 @@ export const CalculatieTabel: React.FC<CalculatieTabelProps> = ({
               <label className="block text-[11px] font-semibold text-slate-600 mb-1">Deel Prijs (€)</label>
               <input
                 type="number"
-                step="1"
+                step="0.01"
                 min="0"
                 value={newOnderdeelPrijs || ''}
-                onChange={(e) => setNewOnderdeelPrijs(parseFloat(e.target.value) || 0)}
+                onChange={(e) => setNewOnderdeelPrijs(Math.max(0, parseFloat(e.target.value) || 0))}
                 placeholder="0.00"
                 className="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-blue-600"
               />

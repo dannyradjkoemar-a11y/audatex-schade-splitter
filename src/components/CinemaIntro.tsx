@@ -9,15 +9,34 @@ export const CinemaIntro: React.FC<CinemaIntroProps> = ({ onFinish }) => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const onFinishRef = useRef(onFinish);
   const closingRef = useRef(false);
+  const closeTimerRef = useRef<number | null>(null);
+  const endedTimerRef = useRef<number | null>(null);
 
   const [isMuted, setIsMuted] = useState<boolean>(true);
   const [progress, setProgress] = useState<number>(0);
   const [isExiting, setIsExiting] = useState<boolean>(false);
   const [hasError, setHasError] = useState<boolean>(false);
 
+  const clearTimers = () => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    if (endedTimerRef.current !== null) {
+      window.clearTimeout(endedTimerRef.current);
+      endedTimerRef.current = null;
+    }
+  };
+
   useEffect(() => {
     onFinishRef.current = onFinish;
   }, [onFinish]);
+
+  useEffect(() => {
+    return () => {
+      clearTimers();
+    };
+  }, []);
 
   const baseUrl =
     typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.BASE_URL
@@ -30,8 +49,10 @@ export const CinemaIntro: React.FC<CinemaIntroProps> = ({ onFinish }) => {
   const triggerClose = () => {
     if (closingRef.current) return;
     closingRef.current = true;
+    clearTimers();
     setIsExiting(true);
-    window.setTimeout(() => {
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null;
       onFinishRef.current?.();
     }, 550);
   };
@@ -62,6 +83,7 @@ export const CinemaIntro: React.FC<CinemaIntroProps> = ({ onFinish }) => {
 
   const handleReplay = () => {
     const video = videoRef.current;
+    clearTimers();
     closingRef.current = false;
     setIsExiting(false);
     setProgress(0);
@@ -79,8 +101,10 @@ export const CinemaIntro: React.FC<CinemaIntroProps> = ({ onFinish }) => {
 
   const handleEnded = () => {
     setProgress(100);
+    clearTimers();
     // Hold the final logo frame briefly so the brand title settles cleanly before entering the app
-    window.setTimeout(() => {
+    endedTimerRef.current = window.setTimeout(() => {
+      endedTimerRef.current = null;
       triggerClose();
     }, 900);
   };

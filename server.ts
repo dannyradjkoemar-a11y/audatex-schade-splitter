@@ -3,10 +3,7 @@ import { createServer as createViteServer } from 'vite';
 import { GoogleGenAI, Type } from '@google/genai';
 import dotenv from 'dotenv';
 import path from 'path';
-import fs from 'fs';
 import http from 'http';
-import { execFile } from 'child_process';
-import { promisify } from 'util';
 import { fileURLToPath } from 'url';
 import { createRequire } from 'module';
 
@@ -24,8 +21,6 @@ import {
   detectDefaultSchadeZones
 } from './src/utils/audatexParser.ts';
 import { ZONE_LABELS } from './src/types/audatex.ts';
-
-const execFileAsync = promisify(execFile);
 
 dotenv.config();
 
@@ -109,8 +104,15 @@ async function parseAudatexTextFallback(rawText: string) {
       if (match) dossiernummer = match[1].trim();
     }
     if (lower.includes('materiaalconstante') || lower.includes('tz 51') || lower.includes('constante')) {
-      const match = line.match(/(\d+[.,]\d+)/);
-      if (match) materiaalconstante = parseFloat(match[1].replace(',', '.'));
+      const eurMatch = line.match(/(?:€|eur)\s*(\d{1,4}(?:[.,]\d{1,2})?)/i);
+      const plainMatch = !lower.includes('%') ? line.match(/(\d+[.,]\d{2})(?!\s*%)/) : null;
+      const chosen = eurMatch?.[1] || plainMatch?.[1];
+      if (chosen) {
+        const parsedConst = parseFloat(chosen.replace(',', '.'));
+        if (Number.isFinite(parsedConst) && parsedConst > 0 && parsedConst < 5000) {
+          materiaalconstante = parsedConst;
+        }
+      }
     }
     if (lower.includes('kilometerstand') || lower.includes('km-stand')) {
       const match = line.match(/[:\s]+([0-9][0-9.\s]{1,9})\s*(?:km)?/i);
@@ -124,19 +126,26 @@ async function parseAudatexTextFallback(rawText: string) {
       if (match) bouwjaar = parseInt(match[1], 10);
     }
 
-    // Detect line items with numbers
-    // e.g.: 001 0101 VERN Voorbumperbekleding vernieuwen 0.00 1.40 1.80 485.00
-    // or parts / labor
-    const lineItemMatch = line.match(/^(\d{1,4})?\s*([0-9]{3,4})?\s*(VERN|I\.ST|D\+M|SP|HERST|DM)?\s+(.+?)(?:\s+(\d+[.,]\d{1,2}))?(?:\s+(\d+[.,]\d{1,2}))?(?:\s+(\d+[.,]\d{1,2}))?(?:\s+(\d+[.,]\d{1,2}))?$/i);
+    // Detect line items with numbers (supports Dutch thousands separators and AZT codes)
+    // e.g.: 001 0101 VERN Voorbumperbekleding vernieuwen 0.00 1.40 1.80 1.485,00
+    const lineItemMatch = line.match(/^(\d{1,4})?\s*([0-9]{3,4})?\s*(VERN|I\.ST|D\+M|UITSP|HERST|SH1?|SP|DM|LS|LB)?\s+(.+?)(?:\s+(\d{1,3}(?:\.\d{3})*,\d{1,2}|\d+[.,]\d{1,2}|\d+))?(?:\s+(\d{1,3}(?:\.\d{3})*,\d{1,2}|\d+[.,]\d{1,2}|\d+))?(?:\s+(\d{1,3}(?:\.\d{3})*,\d{1,2}|\d+[.,]\d{1,2}|\d+))?(?:\s+(\d{1,3}(?:\.\d{3})*,\d{1,2}|\d+[.,]\d{1,2}|\d+))?$/i);
     
     if (lineItemMatch && lineItemMatch[4] && lineItemMatch[4].length > 3 && !lower.includes('tarieven') && !lower.includes('omschrijving')) {
       const code = lineItemMatch[2] || '0' + idx;
       const bewerkingRaw = (lineItemMatch[3] || '').toUpperCase();
       const omschrijving = lineItemMatch[4].trim();
       
+      const parseDutchNum = (raw: string): number => {
+        const cleaned = raw.trim();
+        if (cleaned.includes('.') && cleaned.includes(',')) {
+          return parseFloat(cleaned.replace(/\./g, '').replace(',', '.')) || 0;
+        }
+        return parseFloat(cleaned.replace(',', '.')) || 0;
+      };
+
       const nums = [lineItemMatch[5], lineItemMatch[6], lineItemMatch[7], lineItemMatch[8]]
-        .filter(Boolean)
-        .map(n => parseFloat(n!.replace(',', '.')));
+        .filter((n): n is string => Boolean(n))
+        .map(parseDutchNum);
 
       let arbeidPlaatwerk = 0;
       let arbeidDemontage = 0;
@@ -171,10 +180,11 @@ async function parseAudatexTextFallback(rawText: string) {
       else if (deelPrijs > 0) bewerking = 'VERN';
       else if (spuittijd > 0) bewerking = 'SP';
 
-      // Audatex eenheden normalisatie: 1 AE = 6 min, 10 AE = 1 uur
-      const spuitAE = spuittijd >= 10 ? spuittijd : Math.round(spuittijd * 10);
-      const plaatAE = arbeidPlaatwerk >= 10 ? arbeidPlaatwerk : Math.round(arbeidPlaatwerk * 10);
-      const demAE = arbeidDemontage >= 10 ? arbeidDemontage : Math.round(arbeidDemontage * 10);
+      // Audatex eenheden normalisatie: 1 AE = 6 min, 10 AE = 1 uur (integer waarden zijn al AE, decimalen zijn uren)
+      const toAE = (val: number) => (val <= 0 ? 0 : Number.isInteger(val) ? val : Math.round(val * 10));
+      const spuitAE = toAE(spuittijd);
+      const plaatAE = toAE(arbeidPlaatwerk);
+      const demAE = toAE(arbeidDemontage);
 
       const isFoutgeheugen = isFoutgeheugenPost(omschrijving, code);
       const rawSectie = categorizeSector(omschrijving, code);
@@ -254,9 +264,12 @@ async function parseAudatexTextFallback(rawText: string) {
 
 // API endpoint for Audatex damage calculation analysis
 app.post('/api/analyze-audatex', async (req, res) => {
-  let extractedText: string = req.body?.text || '';
+  const body = req.body && typeof req.body === 'object' ? req.body : {};
+  let extractedText: string = typeof body.text === 'string' ? body.text : '';
   try {
-    const { fileBase64, mimeType, fileName } = req.body;
+    const fileBase64 = typeof body.fileBase64 === 'string' ? body.fileBase64 : '';
+    const mimeType = typeof body.mimeType === 'string' ? body.mimeType : '';
+    const fileName = typeof body.fileName === 'string' ? body.fileName : '';
     let text = extractedText;
 
     if (!text && !fileBase64) {
@@ -479,23 +492,33 @@ LET OP BIJ AUDATEX & SOLERA (CODEKAART APR 2024 & AZT):
       throw new Error('Geen bruikbare gegevens uit document kunnen uitlezen.');
     }
 
-    const parsedJson = JSON.parse(responseText);
+    let parsedJson: any;
+    try {
+      parsedJson = JSON.parse(responseText);
+    } catch {
+      throw new Error('De server gaf een ongeldig documentformaat terug.');
+    }
 
     // Apply defaults & Solera Tekstzone 143 recommendation
-    const matConstante = parsedJson.tarieven?.materiaalconstante || 33.60;
-    const mappedRegels = (parsedJson.regels || []).map((r: any, i: number) => {
-      const rawSpuit = Number(r.spuittijdAE !== undefined ? r.spuittijdAE : r.spuittijdUren) || 0;
-      const spuitAE = r.spuittijdAE !== undefined ? Number(r.spuittijdAE) : (rawSpuit >= 10 ? rawSpuit : Math.round(rawSpuit * 10));
+    const safeFinite = (val: any): number => {
+      const n = Number(val);
+      return Number.isFinite(n) && n >= 0 ? n : 0;
+    };
+    const matConstante = safeFinite(parsedJson.tarieven?.materiaalconstante) || 33.60;
+    const mappedRegels = (Array.isArray(parsedJson.regels) ? parsedJson.regels : []).map((r: any, i: number) => {
+      const rawSpuit = safeFinite(r.spuittijdAE !== undefined ? r.spuittijdAE : r.spuittijdUren);
+      const spuitAE = r.spuittijdAE !== undefined ? safeFinite(r.spuittijdAE) : (rawSpuit >= 10 ? rawSpuit : Math.round(rawSpuit * 10));
 
-      const rawPlaat = Number(r.arbeidPlaatwerkAE !== undefined ? r.arbeidPlaatwerkAE : r.arbeidPlaatwerkUren) || 0;
-      const plaatAE = r.arbeidPlaatwerkAE !== undefined ? Number(r.arbeidPlaatwerkAE) : (rawPlaat >= 10 ? rawPlaat : Math.round(rawPlaat * 10));
+      const rawPlaat = safeFinite(r.arbeidPlaatwerkAE !== undefined ? r.arbeidPlaatwerkAE : r.arbeidPlaatwerkUren);
+      const plaatAE = r.arbeidPlaatwerkAE !== undefined ? safeFinite(r.arbeidPlaatwerkAE) : (rawPlaat >= 10 ? rawPlaat : Math.round(rawPlaat * 10));
 
-      const rawDem = Number(r.arbeidDemontageAE !== undefined ? r.arbeidDemontageAE : r.arbeidDemontageUren) || 0;
-      const demAE = r.arbeidDemontageAE !== undefined ? Number(r.arbeidDemontageAE) : (rawDem >= 10 ? rawDem : Math.round(rawDem * 10));
+      const rawDem = safeFinite(r.arbeidDemontageAE !== undefined ? r.arbeidDemontageAE : r.arbeidDemontageUren);
+      const demAE = r.arbeidDemontageAE !== undefined ? safeFinite(r.arbeidDemontageAE) : (rawDem >= 10 ? rawDem : Math.round(rawDem * 10));
 
-      const isFoutgeheugen = isFoutgeheugenPost(r.omschrijving, r.code);
-      const fallbackSectie = r.sectie || categorizeSector(r.omschrijving, r.code);
-      const sectie = isFoutgeheugen ? 'voorzijde' : (isOverigeKeuzeHandeling(r.omschrijving, r.code) ? 'overig' : fallbackSectie);
+      const omschrijving = String(r.omschrijving || 'Onbekende positie');
+      const isFoutgeheugen = isFoutgeheugenPost(omschrijving, r.code);
+      const fallbackSectie = r.sectie || categorizeSector(omschrijving, r.code);
+      const sectie = isFoutgeheugen ? 'voorzijde' : (isOverigeKeuzeHandeling(omschrijving, r.code) ? 'overig' : fallbackSectie);
 
       return {
         id: r.id || `regel-${i + 1}`,
@@ -672,28 +695,38 @@ app.post('/api/markt-vergelijking', async (req, res) => {
 // Proxy voor het ophalen van de officiële ANWB Koerslijst PDF met de vereiste headers
 app.get('/api/anwb-koerslijst-pdf', async (req, res) => {
   try {
-    const {
-      configurationId,
-      licensePlate,
-      licensePlateMonth,
-      licensePlateYear,
-      mileage,
-      newPrice,
-      optionsPrice
-    } = req.query;
+    const firstQueryString = (val: unknown): string =>
+      typeof val === 'string' ? val.trim() : Array.isArray(val) && typeof val[0] === 'string' ? val[0].trim() : '';
 
-    if (!configurationId || !licensePlate) {
-      return res.status(400).json({ error: 'Ontbrekende configuratie- of kentekengegevens voor ANWB PDF.' });
+    const configurationId = firstQueryString(req.query.configurationId);
+    const rawPlate = firstQueryString(req.query.licensePlate);
+    const cleanPlate = rawPlate.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+
+    if (!configurationId || !/^[A-Za-z0-9_-]{1,128}$/.test(configurationId) || cleanPlate.length < 4 || cleanPlate.length > 10) {
+      return res.status(400).json({ error: 'Ongeldige of ontbrekende configuratie- of kentekengegevens voor ANWB PDF.' });
     }
 
+    const currentYear = new Date().getFullYear();
+    const parseClampedInt = (val: unknown, fallback: number, min: number, max: number) => {
+      const parsed = parseInt(firstQueryString(val), 10);
+      if (!Number.isFinite(parsed)) return fallback;
+      return Math.max(min, Math.min(max, parsed));
+    };
+
+    const licensePlateMonth = parseClampedInt(req.query.licensePlateMonth, 6, 1, 12);
+    const licensePlateYear = parseClampedInt(req.query.licensePlateYear, currentYear - 3, 1980, currentYear + 1);
+    const mileage = parseClampedInt(req.query.mileage, 0, 0, 2000000);
+    const newPrice = parseClampedInt(req.query.newPrice, 0, 0, 1000000);
+    const optionsPrice = parseClampedInt(req.query.optionsPrice, 0, 0, 500000);
+
     const qs = new URLSearchParams({
-      configurationId: String(configurationId),
-      licensePlate: String(licensePlate).replace(/[^A-Za-z0-9]/g, '').toUpperCase(),
-      licensePlateMonth: String(licensePlateMonth || '6'),
-      licensePlateYear: String(licensePlateYear || new Date().getFullYear() - 3),
-      mileage: String(mileage || '0'),
-      newPrice: String(newPrice || '0'),
-      optionsPrice: String(optionsPrice || '0')
+      configurationId,
+      licensePlate: cleanPlate,
+      licensePlateMonth: String(licensePlateMonth),
+      licensePlateYear: String(licensePlateYear),
+      mileage: String(mileage),
+      newPrice: String(newPrice),
+      optionsPrice: String(optionsPrice)
     });
 
     const anwbPdfEndpoint = `https://api.anwb.nl/car-information/backend-application/api/v0/rate-list/pdf?${qs.toString()}`;
@@ -714,86 +747,12 @@ app.get('/api/anwb-koerslijst-pdf', async (req, res) => {
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader(
       'Content-Disposition',
-      `inline; filename="ANWB-Koerslijst-${qs.get('licensePlate')}.pdf"`
+      `inline; filename="ANWB-Koerslijst-${cleanPlate}.pdf"`
     );
     return res.send(buf);
   } catch (error: any) {
     console.error('Fout bij ophalen ANWB PDF:', error);
     return res.status(502).json({ error: 'Kon ANWB Koerslijst PDF niet ophalen.' });
-  }
-});
-
-// Helper om te controleren of een rebuild voor de singlefile HTML nodig is
-function getLatestSourceMtimeMs(dir: string): number {
-  let latest = 0;
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const fullPath = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      latest = Math.max(latest, getLatestSourceMtimeMs(fullPath));
-    } else {
-      latest = Math.max(latest, fs.statSync(fullPath).mtimeMs);
-    }
-  }
-  return latest;
-}
-
-let singlefileBuildPromise: Promise<void> | null = null;
-
-// Endpoint om de volledige app als zelfstandig HTML-bestand te downloaden
-app.get('/api/download-html', async (req, res) => {
-  try {
-    const outHtmlPath = path.resolve(__dirname, 'dist-html', 'index.html');
-    const blueprintPath = path.resolve(__dirname, 'public/assets/aistudio/Technische_blauwdruk_van_moderne_sedan_846ffc14.png');
-    const srcMtime = Math.max(
-      getLatestSourceMtimeMs(path.resolve(__dirname, 'src')),
-      fs.statSync(path.resolve(__dirname, 'index.html')).mtimeMs,
-      fs.statSync(path.resolve(__dirname, 'vite.singlefile.config.ts')).mtimeMs,
-      fs.existsSync(blueprintPath) ? fs.statSync(blueprintPath).mtimeMs : 0
-    );
-    const needsBuild =
-      !fs.existsSync(outHtmlPath) ||
-      fs.statSync(outHtmlPath).mtimeMs < srcMtime;
-
-    if (needsBuild) {
-      if (!singlefileBuildPromise) {
-        singlefileBuildPromise = execFileAsync(
-          path.resolve(__dirname, 'node_modules', '.bin', 'vite'),
-          ['build', '--config', 'vite.singlefile.config.ts'],
-          {
-            cwd: __dirname,
-            timeout: 60000,
-            env: { ...process.env, NODE_ENV: 'production' }
-          }
-        ).then(() => undefined).finally(() => {
-          singlefileBuildPromise = null;
-        });
-      }
-      await singlefileBuildPromise;
-    }
-
-    if (!fs.existsSync(outHtmlPath)) {
-      return res.status(500).json({ error: 'Standalone HTML-bestand kon niet worden opgebouwd.' });
-    }
-
-    const htmlBuffer = fs.readFileSync(outHtmlPath);
-
-    if (req.query.prepare === '1') {
-      return res.json({
-        ready: true,
-        filename: 'Audatex-Schade-Splitter.html',
-        size: htmlBuffer.byteLength
-      });
-    }
-
-    res.setHeader('Content-Type', 'application/octet-stream');
-    res.setHeader('Content-Disposition', 'attachment; filename="Audatex-Schade-Splitter.html"');
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Cache-Control', 'no-store');
-    res.setHeader('Content-Length', String(htmlBuffer.byteLength));
-    return res.send(htmlBuffer);
-  } catch (error: any) {
-    console.error('Fout bij genereren standalone HTML:', error);
-    return res.status(500).json({ error: 'Fout bij genereren standalone HTML: ' + (error.message || 'Onbekend') });
   }
 });
 

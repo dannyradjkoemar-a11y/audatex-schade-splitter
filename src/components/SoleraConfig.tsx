@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Tarieven, MateriaalconstanteMethode, VoertuigZone, ZONE_LABELS } from '../types/audatex';
 import { formatEuro } from '../utils/calculator';
+import { copyToClipboard } from '../utils/clipboard';
 import { Settings, ShieldCheck, Copy, Check, Info, Sliders } from 'lucide-react';
 
 interface SoleraConfigProps {
@@ -35,16 +36,19 @@ export const SoleraConfig: React.FC<SoleraConfigProps> = ({
   const schade1Naam = ZONE_LABELS[schade1Zone];
   const schade2Naam = ZONE_LABELS[resolvedS2];
 
-  const handleCopy = () => {
-    navigator.clipboard?.writeText(invoerTekst143).catch(() => {});
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2500);
+  const handleCopy = async () => {
+    const ok = await copyToClipboard(invoerTekst143);
+    if (ok) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    }
   };
 
   const handleRateChange = (field: keyof Tarieven, val: number) => {
+    const safeVal = Number.isFinite(val) ? Math.max(0, val) : 0;
     onUpdateTarieven({
       ...tarieven,
-      [field]: val
+      [field]: safeVal
     });
   };
 

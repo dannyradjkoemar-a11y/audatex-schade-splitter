@@ -259,10 +259,10 @@ export function berekenSectieTotalen(
     // 4. Spuitwerk (Spuitarbeid + Spuitmateriaal inclusief AZT-voorbereidingstijd & materiaalconstante)
     const spuitTariefPerAE = (tarieven.spuittarief ? tarieven.spuittarief / 10 : 0) || tariefPerAE;
     const spuitarbeidNetto =
-      audatexEindcalculatie.spuitarbeidNetto !== undefined && audatexEindcalculatie.spuitarbeidNetto > 0
+      audatexEindcalculatie.spuitarbeidNetto !== undefined && audatexEindcalculatie.spuitarbeidNetto >= 0
         ? audatexEindcalculatie.spuitarbeidNetto
         : round((audatexEindcalculatie.spuitLoonTotaalAE || spuitPaneelTotaal) * spuitTariefPerAE, 2);
-    const spuitmateriaalNetto = round(spuitwerkNetto - spuitarbeidNetto, 2);
+    const spuitmateriaalNetto = Math.max(0, round(spuitwerkNetto - spuitarbeidNetto, 2));
 
     const sumSpuitByMat = (list: CalculatieRegel[], mat: 'metaal' | 'kunststof') =>
       list.filter(r => (r.materiaalSoort || 'metaal') === mat).reduce((s, r) => s + getSpuitAE(r), 0);
@@ -324,7 +324,19 @@ export function berekenSectieTotalen(
     const spuitTotaalAEPerSectie = spuitTotaalAERawPerSectie.map(v => round(v, 1));
     const spuitTotaalAESom = round(spuitTotaalAERawPerSectie.reduce((s, v) => s + v, 0), 1);
 
-    const spuitArbeidPerSectie = distributeExact(spuitarbeidNetto, spuitTotaalAERawPerSectie);
+    // Fallback-gewichten indien een rapportformaat geen losse spuitregels bevat maar wél spuitkosten in de eindcalculatie heeft
+    const fallbackZoneWeights = regelsPerSectie.map(list =>
+      list.reduce((s, r) => s + (r.arbeidsloonBedrag || 0) + (r.onderdeelPrijs || 0), 0)
+    );
+    const hasSpuitAEWeights = spuitTotaalAERawPerSectie.some(w => w > 0);
+    const hasFallbackZoneWeights = fallbackZoneWeights.some(w => w > 0);
+    const effectiveSpuitArbeidWeights = hasSpuitAEWeights
+      ? spuitTotaalAERawPerSectie
+      : hasFallbackZoneWeights
+      ? fallbackZoneWeights
+      : ALL_SECTIES.map((_, i) => (i === s1Idx ? 1 : 0));
+
+    const spuitArbeidPerSectie = distributeExact(spuitarbeidNetto, effectiveSpuitArbeidWeights);
 
     // Verdeel Spuitmateriaal = Variabele lakkosten + Materiaalconstanten (Metaal / Kunststof / Meerlagen)
     const indexFactor = (audatexEindcalculatie.materiaalIndexPerc ?? 100) / 100;
@@ -462,20 +474,37 @@ export function berekenSectieTotalen(
       invoerTekst143 = `Geen TZ 143 aftrek nodig (enkelvoudige calculatie: ${ZONE_LABELS[actieveZones[0]]}).`;
     }
 
-    const spuitMateriaalBasisTotaal = round(spuitmateriaalNetto - totaleConstanteNet, 2);
+    // Voorkom negatieve spuitmateriaalbedragen als de constante groter is dan het beschikbare netto spuitmateriaal
+    let effectiveTotaleConstanteNet = totaleConstanteNet;
+    if (totaleConstanteNet > spuitmateriaalNetto) {
+      if (spuitmateriaalNetto <= 0) {
+        constMatPerSectie = new Array<number>(ALL_SECTIES.length).fill(0);
+        effectiveTotaleConstanteNet = 0;
+        extraConstanteVoorDubbel = 0;
+      } else {
+        constMatPerSectie = distributeExact(spuitmateriaalNetto, constMatPerSectie);
+        effectiveTotaleConstanteNet = spuitmateriaalNetto;
+        extraConstanteVoorDubbel = 0;
+      }
+    }
+
+    const spuitMateriaalBasisTotaal = Math.max(0, round(spuitmateriaalNetto - effectiveTotaleConstanteNet, 2));
     const spuitmateriaalMetMethode = round(spuitmateriaalNetto + extraConstanteVoorDubbel, 2);
     const totaleConstanteMetMethode = round(constMatPerSectie.reduce((s, v) => s + v, 0), 2);
 
     // Variabele spuitmateriaalkosten verdelen naar rato van spuitposten (met onderscheid VERN->SV1/SV2 vs HERST->SH/HERSTELSP. én materiaalsoort)
     const matBasisPerSectie = new Array<number>(ALL_SECTIES.length).fill(0);
 
-    if (audatexEindcalculatie.spuitMateriaalPosten && audatexEindcalculatie.spuitMateriaalPosten.length > 0) {
+    if (spuitMateriaalBasisTotaal > 0 && audatexEindcalculatie.spuitMateriaalPosten && audatexEindcalculatie.spuitMateriaalPosten.length > 0) {
+      const isDeklaagRow = (r: CalculatieRegel) =>
+        (r.spuitFase || '').toUpperCase() === 'S' ||
+        (r.omschrijving || '').toUpperCase().includes('DEKLAAG');
       const matchesCat = (r: CalculatieRegel, cat: string) => {
         if (r.itemType !== 'spuitwerk') return false;
-        if (cat === 'vern') return r.bewerking === 'SP';
+        if (cat === 'vern') return r.bewerking === 'SP' && !isDeklaagRow(r);
         if (cat === 'herst') return r.bewerking === 'SPH';
         if (cat === 'uitspuiten') return r.bewerking === 'UITSP';
-        if (cat === 'deklaag') return r.bewerking === 'SP' || r.bewerking === 'UITSP';
+        if (cat === 'deklaag') return isDeklaagRow(r);
         return r.bewerking === 'DIV' || r.bewerking === 'LS';
       };
 
@@ -536,13 +565,17 @@ export function berekenSectieTotalen(
 
       const diff = round(spuitMateriaalBasisTotaal - sumCatAssigned, 2);
       if (Math.abs(diff) > 0) {
-        const diffParts = distributeExact(diff, spuitPaneelPerSectie);
+        const diffWeights = spuitPaneelTotaal > 0 ? spuitPaneelPerSectie : effectiveSpuitArbeidWeights;
+        const diffParts = distributeExact(diff, diffWeights);
         for (let i = 0; i < ALL_SECTIES.length; i++) {
           matBasisPerSectie[i] = round(matBasisPerSectie[i] + diffParts[i], 2);
         }
       }
     } else {
-      const fallbackParts = distributeExact(spuitMateriaalBasisTotaal, spuitPaneelPerSectie);
+      const fallbackParts = distributeExact(
+        spuitMateriaalBasisTotaal,
+        spuitPaneelTotaal > 0 ? spuitPaneelPerSectie : effectiveSpuitArbeidWeights
+      );
       for (let i = 0; i < ALL_SECTIES.length; i++) {
         matBasisPerSectie[i] = fallbackParts[i];
       }

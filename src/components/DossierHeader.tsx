@@ -25,7 +25,16 @@ export const DossierHeader: React.FC<DossierHeaderProps> = ({
   const handleSave = () => {
     onUpdateMeta(editedMeta);
     setIsEditing(false);
-    if (onLookupPlate && editedMeta.kenteken) {
+    const prevClean = (meta.kenteken || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+    const nextClean = (editedMeta.kenteken || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+    if (
+      onLookupPlate &&
+      nextClean &&
+      nextClean !== 'ONBEKEND' &&
+      nextClean.length >= 5 &&
+      nextClean.length <= 8 &&
+      nextClean !== prevClean
+    ) {
       onLookupPlate(editedMeta.kenteken);
     }
   };
@@ -181,12 +190,13 @@ export const DossierHeader: React.FC<DossierHeaderProps> = ({
               min={1980}
               max={new Date().getFullYear() + 1}
               value={editedMeta.bouwjaar ?? ''}
-              onChange={(e) =>
+              onChange={(e) => {
+                const parsed = parseInt(e.target.value, 10);
                 setEditedMeta({
                   ...editedMeta,
-                  bouwjaar: e.target.value ? parseInt(e.target.value, 10) : undefined
-                })
-              }
+                  bouwjaar: e.target.value && Number.isFinite(parsed) ? parsed : undefined
+                });
+              }}
               className="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5 text-slate-900 font-mono focus:outline-none focus:border-blue-600"
               placeholder="Bijv. 2025"
             />
@@ -198,12 +208,13 @@ export const DossierHeader: React.FC<DossierHeaderProps> = ({
               min={0}
               step={500}
               value={editedMeta.kilometerstand ?? ''}
-              onChange={(e) =>
+              onChange={(e) => {
+                const parsed = parseInt(e.target.value, 10);
                 setEditedMeta({
                   ...editedMeta,
-                  kilometerstand: e.target.value ? parseInt(e.target.value, 10) : undefined
-                })
-              }
+                  kilometerstand: e.target.value && Number.isFinite(parsed) ? Math.max(0, parsed) : undefined
+                });
+              }}
               className="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5 text-slate-900 font-mono focus:outline-none focus:border-blue-600"
               placeholder="Bijv. 16652"
             />

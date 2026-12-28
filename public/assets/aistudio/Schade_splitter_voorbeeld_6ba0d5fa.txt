@@ -1,0 +1,218 @@
+ EIGENAAR OBJECT                : Bakker,   OBJECT-GEGEVENS     TYPE-CODE                    : 06 PV 16     MERK                         : VOLKSWAGEN     MODEL/TYPE                   : UP (122) (AA) / MOVE UP!     KENTEKEN                     : L-522-JZ     CHASSISNUMMER                : WVWZZZAAZMD023991     AFGIFTE DEEL 1               : 07.06.2021     KILOMETERSTAND               : 095784 km   EXPERTISE-GEGEVENS     SCHADE-DATUM /BEZICHT.-DATUM : 10.12.2026 / 10.12.2026     TOESTAND OBJECT              : GOED     REPARATEUR                   : SchadeNet Heerenveen                                  : Venus             7C                                  : 8448CE Heerenveen---------------------------------------------------------------------------   
+SAMENVATTING VAN DE EINDCALCULATIE                                  EURO     
+TOTAALBEDRAG   O N D E R D E L E N                            5 500.00     
+TOTAALBEDRAG   A R B E I D S L O O N                          2 120.40     
+TOTAALBEDRAG   S P U I T W E R K                              2 177.98     
+TOTAALBEDRAG    M I L I E U T O E S L A G                        89.47   
+R E P A R A T I E K O S T E N   EXCL. BTW                       9 887.85     
+BTW  21.00 %                                                  2 076.45   
+R E P A R A T I E K O S T E N   INCL. BTW                      11 964.30     
+INCL. BEGROTINGSKOSTEN REPARATEUR; AANTAL AE       12.00                     
+SCHADENET  VAN DEN BRUG HEERENVEEN                        
+VENUS 7 C 8448 CE  HEERENVEEN             REK-NR: 315744375      IBAN: NL75RABO0315744375 
+S C H A D E - C A L C U L A T I E   NR  14509039                 11.12.2026 
+EIGENAAR    Bakker, 
+MERK        VOLKSWAGEN            UP (122) (AA)         MOVE UP! 
+VTG.-ID.-NR.WVWZZZAAZMD023991     KENT.   L-522-JZ      TYPE-CODE   06 PV 16 BASIS-      VA 02/2021            BLUE MOTION TECHNO    CLIMATIC SPEC.       KOELMIDDEL R1234YF    REGENSENSOR           CENTR VERGRENDELING            RUITBEDIENING ELEKTR  
+LICHT/COMING HOME     RADIO-CD/MP3 BLUET            6 LUIDSPREKERS        
+CAMERA VOOR           UITVOERING STOF            STOEL R HOOGTE-VERST  
+A-LEUNING GEDEELD     PORTIERBEKL STOF            PORT-GREPEN GESPOTEN  
+MULTIFUNCTIE-DISPLAY  HUIS BU-SPIEGEL GESP            BIJR-AIRBAG AAN/UIT   
+DASHBOARD 2-DELIG     STOP/START-SYSTEEM            RADIO DIGITAAL        
+DECORDELEN ESSEN      OPBERGVAK            DYNAMO 140A           
+STOEL L HOOGTE-VERST  999CCM 48KW            WISSELBAK 5-VERSN     
+KOOLSTOFFILTER        BANDEN 165/70 R14..T            VELGEN 5 J X 14       
+RESERVE-WIEL STAAL    WIELDOP 14 INCH            ESP                   5-DEURS               HOOFDAIRBAG SERVICE-    SERVICE (QI4)-OPTIES
+---------------------------------------------------------------------------
+O N D E R D E L E N                            PRIJSLIJST VAN  : 13.05.2026 
+CODE-NR AANTAL  BENAMING             ONDERDEEL-NR                     PRIJS 
+0283            AFDEKKING BUMPER V    1S0 807 221 F  GRU             451.75 
+0299            LUCHTGELEID BUMPER V  1S0 853 677 F  9B9              91.62 
+0300            AFDEK M BUMPER V      1S0 853 665 AE GRU              66.54 
+0321            GELEIDING L BUMPER V  1S0 807 183 A                   18.34 
+0322            GELEIDING R BUMPER V  1S0 807 184 A                   18.34 
+0339            TRAVERSE BUMPER V     1S0 807 651 B                  114.65 
+0340            STOOTDRAGER BUMPER V  1S0 807 109 F                  373.92 
+0343            SCHOKD M BUMPER V     1S0 807 248 D                   36.06 
+0391            SPOILER BUMPER V      1S0 805 903 L  9B9             120.32 
+0410            GRILLE M              1S0 853 653 A  9B9             223.13 
+0431            VW-TEKEN V            1S6 853 601 E  FOD              46.46 
+0471            MOTORKAP              1S0 823 031 F                  366.36 
+0475            SCHARNIER L MOTORKAP  1S0 823 301                     43.11 
+0476            SCHARNIER R MOTORKAP  1S0 823 302                     43.11 
+0561            KOPLAMP L CPL         1S1 941 015 AA                 288.75 
+0562            KOPLAMP R CPL         1S1 941 016 AA                 288.75 
+0741            SPATSCHERM V L        1S0 821 105 F                  178.32 
+0742            SPATSCHERM V R        1S0 821 106 F                  178.32 
+0761            STEUN SPATSCHERM V L  1S0 821 141                     21.09 
+0762            STEUN SPATSCHERM V R  1S0 821 142 A                   21.09 
+0930            SLOTSTEUN V           1S0 805 588 N                  398.12 
+2090            ZIJPANEEL R CPL       1S4 809 604                    898.73 
+2583            AFDEKKING BUMPER A    1S6 807 421 AB GRU             465.06                     SCHADENET  VAN DEN BRUG HEERENVEEN                        VENUS 7 C 8448 CE  HEERENVEEN             REK-NR: 315744375      IBAN: NL75RABO0315744375 S C H A D E - C A L C U L A T I E   NR  14509039                 11.12.2026 
+O N D E R D E L E N                            PRIJSLIJST VAN  : 13.05.2026 
+CODE-NR AANTAL  BENAMING             ONDERDEEL-NR                     PRIJS 
+3151            ACHTERRUIT            1S0 845 051 BC NVB             434.21 
+3160            KITSET ACHTERRUIT    ;D   004 660 M4                  68.97 
+3162    0.06 L  REINIGINGSOPLOSSING   D   009 401 04                  10.13 
+3164            PRIMER ACHTERRUIT     D   009 200 02                  12.42 
+3167            APPLICATIE GEREEDSCH  D   009 500 25                   4.60 
+3168            SNIJDRAAD             357 853 999 B                   17.69 
+3169            APPLICATIE GEREEDSCH  D   009 500 25                   4.60 
+3170    0.02 L  PRIMER ACHTERRUIT     D   177 500 A1                   4.69 
+3282            ACHTERLICHT R         1S0 945 096 J                  163.14 
+4080            TANKKLEP              1S0 809 857 K  GRU              91.58 
+4465            CONDENSOR            +1S0 816 411                    294.12 
+7753            LUCHTGEL L RADIATEUR  1S0 121 283 J                   19.10 
+7754            LUCHTGEL R RADIATEUR  1S0 121 284 J                   19.10 
+7761            RADIATEUR             1S0 121 253 AN                 302.57
+---------------------------------------------------------------------------
+A R B E I D S L O O N   TIJDBASIS   10 AE=1 UUR  TARIEF/KL1 =  8.55 EURO/AE                                                 TARIEF/KL2 =  8.55 EURO/AE                                                 
+TARIEF/KL3 =  8.55 EURO/AE ARB.POS.NR/  SPECIFICATIE HERSTELWERKZAAMHEDEN          
+KL      AE    
+ARB.CODE-NR                                                               LOON 
+44 05 19 00  WIEL A UIT-/INBOUWEN                        3       2    17.10 
+87 03 17 00) KOELMIDDEL AFTAPPEN-VULLEN                  2       6    51.30 
+63 29 19 00  AFDEKKING BUMPER V UIT-/INBOUWEN            2       6    51.30 
+63 29 55 60  AFDEKKING BUMPER V VERNIEUWEN               2       7    59.85             
+(AFDEKKING BUMPER UITGEBOUWD)             
+OMVAT: KENTEKEN, VOORSPOILER,             
+VENTILATIEROOSTER EN GRILLE             
+UIT-/INBOUWEN 
+GN           GELEIDINGSPROFIEL BUMPER V UIT-/INBOUWEN    2       1     8.55 
+66 04 55 60  VENTILATIEROOSTER V VERNIEUWEN (UITGEB)     2       5    42.75             
+OMVAT: FRONTPANEEL UIT-/INBOUWEN 
+GN           BOTSDEMPER M BUMPER V UIT-/INBOUWEN         2       1     8.55 
+50 55 19 50  SPATSCHERM V L UIT-/INBOUWEN                2      10    85.50             
+(AFDEKKING BUMPER UITGEBOUWD)             
+OMVAT: WIEL EN WIELKUIPBEKLEDING             
+UIT-/INBOUWEN 
+50 55 51 50  SPATSCHERM V L AFDICHTEN (COMBI-WERKZ)      3       4    34.20 
+50 55 55 50  SPATSCHERM V L VER (UITGEBOUWD)             2       2    17.10 
+GN           STEUN SPATSCHERM V L UIT-/INBOUWEN          2       4    34.20 
+50 55 19 53  SPATSCHERM V R UIT-/INBOUWEN                2       6    51.30             
+(AFDEKKING BUMPER UITGEBOUWD)             
+OMVAT: WIEL EN WIELKUIPBEKLEDING                     
+SCHADENET  VAN DEN BRUG HEERENVEEN                        VENUS 7 C 8448 CE  HEERENVEEN             REK-NR: 315744375      IBAN: NL75RABO0315744375 
+S C H A D E - C A L C U L A T I E   NR  14509039                 11.12.2026 
+A R B E I D S L O O N   TIJDBASIS   10 AE=1 UUR  
+TARIEF/KL1 =  8.55 EURO/AE                                                 
+TARIEF/KL2 =  8.55 EURO/AE                                                 
+TARIEF/KL3 =  8.55 EURO/AE ARB.POS.NR/  
+SPECIFICATIE HERSTELWERKZAAMHEDEN          KL      AE    ARB.CODE-NR                                                               LOON             
+UIT-/INBOUWEN 
+50 55 51 50  SPATSCHERM V R AFDICHTEN (COMBI-WERKZ)      3       4    34.20 
+50 55 55 50  SPATSCHERM V R VER (UITGEBOUWD)             2       2    17.10 
+GN           STEUN SPATSCHERM V R UIT-/INBOUWEN          2       4    34.20 
+55 22 19 00  MOTORKAP UIT-/INBOUWEN                      2       7    59.85             OMVAT: SPROEIERS UIT-/INBOUWEN EN             
+MOTORKAP AFSTELLEN 
+55 22 55 50  MOTORKAP VERNIEUWEN (UITGEBOUWD)            2       4    34.20             OMVAT: UIT-/INBOUWEN ALLE DELEN 
+55 25 55 50  SCHARNIER L MOTORKAP VERNIEUWEN             2       6    51.30             (MOTORKAP UITGEBOUWD) 
+55 25 55 53  SCHARNIER R MOTORKAP VERNIEUWEN             2       2    17.10             (MOTORKAP UITGEBOUWD) 
+50 38 19 60  SLOTPLAAT V UIT-/INBOUWEN                   2      15   128.25             (AFDEKKING BUMPER UITGEBOUWD)             
+OMVAT: KOELVLOEISTOF AFTAPPEN EN             VULLEN             
+ZONDER: KOPLAMPEN AFSTELLEN 
+50 38 55 50  SLOTPLAAT VERNIEUWEN (UITGEBOUWD)           2       7    59.85             OMVAT: STEUN KOPLAMP, KOPLAMP,             
+TRAVERSE, LUCHTGELEIDINGEN EN             
+RADIATEUR UIT-/INBOUWEN 
+70 59 20 03  BEIDE PORTIERBEKLEDINGEN V UIT-/INBOUWEN    2       6    51.30 
+91 40 19 50  LUIDSPREKER PORTIER L UIT-/INBOUWEN         2       2    17.10 
+66 89 19 50  BUITENSPIEGEL L UIT-/INBOUWEN               2       1     8.55             (PORTIERBEKLEDING UITGEBOUWD) 
+64 48 19 00) SCHACHTLIJST F PORTIER V BU L UIT-/INB      2       1     8.55 
+64 49 19 00  RAAMSCHACHTLIJST BI L UIT-IN                2       2    17.10 
+57 11 19 00  PORTIERGREEP V L UIT-/INBOUWEN              2       2    17.10             OMVAT: CILINDERSLOT UIT-/INBOUWEN 
+91 40 19 50  LUIDSPREKER PORTIER R UIT-/INBOUWEN         2       2    17.10 
+66 89 19 50  BUITENSPIEGEL R UIT-/INBOUWEN               2       1     8.55             (PORTIERBEKLEDING UITGEBOUWD) 
+64 48 19 00) SCHACHTLIJST F PORTIER V BU R UIT-/INB      2       1     8.55 
+64 49 19 00  RAAMSCHACHTLIJST BI R UIT-IN                2       2    17.10 
+57 11 19 00  PORTIERGREEP V R UIT-/INBOUWEN              2       2    17.10             OMVAT: CILINDERSLOT UIT-/INBOUWEN 
+58 11 19 00  PORTIERGREEP A R UIT-/INBOUWEN              2       2    17.10 
+64 86 55 10  ACHTERRUIT VERNIEUWEN                       2      25   213.75 
+63 69 55 60  AFDEKKING BUMPER A VERNIEUWEN               2       5    42.75             (AFDEKKING BUMPER UITGEBOUWD)             
+OMVAT: KENTEKENVERLICHTING EN                     
+SCHADENET  VAN DEN BRUG HEERENVEEN                        VENUS 7 C 8448 CE  HEERENVEEN             REK-NR: 315744375      IBAN: NL75RABO0315744375 
+S C H A D E - C A L C U L A T I E   NR  14509039                 11.12.2026 
+A R B E I D S L O O N   TIJDBASIS   10 AE=1 UUR  
+TARIEF/KL1 =  8.55 EURO/AE                                                 
+TARIEF/KL2 =  8.55 EURO/AE                                                 
+TARIEF/KL3 =  8.55 EURO/AE ARB.POS.NR/  
+SPECIFICATIE HERSTELWERKZAAMHEDEN          KL      AE    ARB.CODE-NR                                                               LOON             
+KENTEKEN UIT-/INBOUWEN 
+53 82 19 50  STEUN A UIT-/INB                            3       2    17.10             (AFDEKKING V BUMPER A UITGEBOUWD) 
+53 55 53 10) ZIJPANEEL R DELEN UITBOUWEN                 3       5    42.75             OMVAT: ACHTERLICHTEN, AFDEKKING V             
+BUMPER, WIELKUIPBEKLEDING, ZIJ             
+BEKLEDING, BANK/LEUNING, IN             
+STAPLIJST BI, ACHTERKLEP, BEKLEDING             
+C-STIJL, KOFFERRUIMTEAFDEKKING             
+GORDEL, GELEIDINGEN V KOFFER             
+RUIMTEAFDEKKING EN BEKLEDING KOFFER             
+RUIMTE UITBOUWEN 
+53 55 55 10  ZIJPANEEL R VERNIEUWEN                      3      63   538.65 
+53 55 59 10  ZIJPANEEL R DELEN MONTEREN                  3      14   119.70             OMVAT: UITGEBOUWDE DELEN INBOUWEN, EVT             
+VERNIEUWEN ACHTERKLEP AFSTELLEN             
+VERLICHTING CONTROLEREN             
+ZONDER: ACHTERKLEP VERNIEUWEN 
+87 50 19 50  CONDENSOR UIT-/INB (COMB-WERK)              2       2    17.10             (AFDEKKING V BUMPER UITGEBOUWD) 
+19 70 55 52  RADIATEUR VERNIEUWEN (UITGEBOUWD)           2       1     8.55             OMVAT: AANBOUWDELEN OMBOUWEN 
+94 15 16 50  KOPLAMP INPASSEN                            2       2    17.1
+0---------------------------------------------------------------------------
+S P U I T W E R K      (SYSTEEM AZT MET AUDATEX GEGEVENS)                                         SPUITMAT-PRIJZEN PER   : 19.06.2026 CODE-NR      
+AANDUIDING   - 2-LAGEN METALLIC                    AE                          
+- (V)SP UITG ICM A VTG 
+0471        MOTORKAP             SPUITEN NA VERN.              15 
+0741         SPATSCHERM V L       SPUITEN NA VERN.               9 
+0742         SPATSCHERM V R       SPUITEN NA VERN.               9 
+0761         STEUN SPATSCHERM V L SPUITEN NA VERN.               6 
+0762         STEUN SPATSCHERM V R SPUITEN NA VERN.               6 
+3532         ZIJPANEEL A R        SPUITEN NA VERN.              17 
+0283         AFDEKKING BUMPER V   SPUITEN NA VERN. SV1           8 
+0300         AFDEK M BUMPER V     SPUITEN NA VERN. SV1           5 
+2583         AFDEKKING BUMPER A   SPUITEN NA VERN. SV1          11 
+4080         TANKKLEP             SPUITEN NA VERN. SV1           3 
+1521         PORT V L ZOND FRAME  DEKLAAG SPUITEN                7                     
+SCHADENET  VAN DEN BRUG HEERENVEEN                        VENUS 7 C 8448 CE  HEERENVEEN             REK-NR: 315744375      IBAN: NL75RABO0315744375 
+S C H A D E - C A L C U L A T I E   NR  14509039                 11.12.2026 
+
+S P U I T W E R K      (SYSTEEM AZT MET AUDATEX GEGEVENS)                                         SPUITMAT-PRIJZEN PER   : 19.06.2026 CODE-NR      
+AANDUIDING   - 2-LAGEN METALLIC                    AE                          
+- (V)SP UITG ICM A VTG 
+1522         PORT V R ZOND FRAME  DEKLAAG SPUITEN                7 
+1822         PORT A R ZOND FRAME  DEKLAAG SPUITEN                6             
+SPUITLOON                                     AE         ARB.              
+TARIEF                   8.55 EURO/AE                   LOON              
+SPUITTIJD                                   109              
+HOOFD VOORBER. NL-SPEC. METAAL               27              
+GECOMBINEERDE VOORBER. KUNSTSTOF              5              
+TOTAAL                    10 AE/UUR :       141       1205.55             
+SPUIT-MATERIAALKOSTEN                                    PRIJS              
+SPUITEN NA VERN.                                       392.86              
+SPUITEN NA VERN. SV1                                   385.14              
+DEKLAAG SPUITEN                                        198.58              
+HOOFDMATERIAALCONST. NL-SPEC. METAAL                    85.50              
+GECOMB. MATERIAALCONSTANTE KUNSTSTOF                    18.40              
+MATERIAALINDEX                            90.00 %      108.05                     
+SCHADENET  VAN DEN BRUG HEERENVEEN                        VENUS 7 C 8448 CE  HEERENVEEN             REK-NR: 315744375      IBAN: NL75RABO0315744375 
+S C H A D E - C A L C U L A T I E   NR  14509039                 11.12.2026   
+E I N D C A L C U L A T I E                              EURO       EURO   
+--------------------------   
+O N D E R D E L E N                                  6 198.86     
+KORTING    12.00%                                    743.86     
+KLEINMATERIAAL-BEDRAG (BOVENGRENS)                    45.00   
+TOTAALBEDRAG ONDERDELEN .....................................   5 500.00   
+A R B E I D S L O O N   TIJDBASIS   10 AE = 1 UUR     
+TOTAAL KL 2         154 AE  X    8.55 EURO/AE      1 316.70     
+TOTAAL KL 3          94 AE  X    8.55 EURO/AE        803.70   
+TOTAALBEDRAG ARBEIDSLOON ....................................   2 120.40   
+S P U I T W E R K     ARBEIDSLOON                                        1 205.55     
+SPUIT-MATERIAALKOSTEN                                972.43   
+TOTAALBEDRAG SPUITWERK ......................................    2177.98                                                                
+----------   
+REPARATIEKOSTEN EXCL. MILIEUTOESLAG                             9 798.38     
+TOESLAG WP+SP (248 AE + 141 AE) X 0.23 EURO/AE        89.47   
+TOTAALBEDRAG MILIEUTOESLAG...................................      89.47   
+REPARATIEKOSTEN EXCL. BTW....................................   9 887.85   
+-------------------------                                     ---------     
+BTW  21.00 %                                                  2 076.45   
+R E P A R A T I E K O S T E N   INCL. BTW....................  11 964.30     
+
+INCL. BEGROTINGSKOSTEN REPARATEUR; AANTAL AE          12.00VERKLARINGEN: ONDERDEELPRIJS = PRIJS FABR./IMP.      * = GEBRUIKERSOPGAVE + = KLEURNR. BEPALEN                   ONDERDEELNR. NIET ALTIJD BESTELNR. ; = OND.NR. NIET VOOR BESTELLING       GN = GEEN ONDERDEEL-/ARB.-POS.-NR. ) = TIJDSDEEL IN ANDERE POS. OPGENOM   ZAX=TIJDVASTSTELLING DOOR AUDATEX         SCHADEVASTSTELLING HOUDT GEEN  VERPLICHTING TOT VERGOEDING IN (C)ALLE RECHTEN VAN HET SPUIT CALC-SYSTEEM (AZT) ZIJN GERESERVEERD DOOR AZT AUTOMOTIVE GMBH                     SCHADENET  VAN DEN BRUG HEERENVEEN                        VENUS 7 C 8448 CE  HEERENVEEN             REK-NR: 315744375      IBAN: NL75RABO0315744375 
+C O N T R O L E  -  G E G E V E N S   NR  14509039               11.12.2026 EIGENAAR    Bakker, MERK        VOLKSWAGEN            UP (122) (AA)         MOVE UP! VTG.-ID.-NR.WVWZZZAAZMD023991     KENT.   L-522-JZ      TYPE-CODE   06 PV 16---------------------------------------------------------------------------GEBRUIKERSNUMMER         : 850327                     CLASSDIRECT  REL 23.09                                                    VERSIE NUMMER 50.2309.01 BEREKENINGS-DATUM        : 11.12.2026 US-CODES- US CODES AUDAID        : DC D8 E2 F1 F4 F6 G2 G3 G4 H3 H6 H8 J3 J8 J9 K2                           K3 K4 K5 K7 L2 L5 L6 L7 L8 MD M4 N8 P3 QA R1 S1                           T8 U2 U7 W5 W8 Y4- BASIS-SPECIFICATIES    : DC E2 F1 F4 F6 G2 G3 G4 H3 H6 H8 J3 J8 J9 K2 K3                           K4 K5 K7 L2 L5 L6 L7 L8 MD M4 N8 P3 QA R1 S1 T8                           U2 U7 W5 W8 Y4 Y7- SERVICE UITRUSTING:      D8 ONDERDELEN / SPUITWERK- REPARATIE-/CONTR.-INFO : GV 3532 OB / B  1561 OB / B  1562 OB / B  1625 OB                           B  1626 OB / B  1737 OB / B  1738 OB / B  1862 OB                           GV 3532 ---> OG 2090 E  / V  3151 ---> V  3160 E                           V  3151 ---> V  3164 E  / V  3151 ---> V  3165 EL                           V  3151 ---> V  3168 E  / V  3151 ---> V  3170 E                           V  0283 ---> B  0283 E  / V  0283 ---> B  0283 OB                           V  0299 ---> B  0299 E  / V  0299 ---> B  0299 OB                           V  0471 ---> B  0471 E  / V  0471 ---> B  0471 OB                           V  0561 ---> B  0561 E  / V  0561 ---> B  0561 OB                           V  0562 ---> B  0562 E  / V  0562 ---> B  0562 OB                           V  0741 ---> B  0741 E  / V  0741 ---> B  0741 OB                           V  0742 ---> B  0742 E  / V  0742 ---> B  0742 OB                           B  1737 ---> B  1711 E  / B  1737 ---> B  1711 OB                           B  1738 ---> B  1712 E  / B  1738 ---> B  1712 OB                           V  2583 ---> B  2583 E  / V  2583 ---> B  2583 OB                           V  3282 ---> B  3282 E  / V  3282 ---> B  3282 OB                           V  7761 ---> B  4465 E  / V  7761 ---> B  4465 OB                           V  7761 ---> B  7761 E  / V  7761 ---> B  7761 OB                           V  3160 ---> V  3162 E  / V  3164 ---> V  3167 E                           V  3170 ---> V  3169 E  / B  2583 ---> B  3281 E                           B  2583 ---> B  3281 OB / SV 0475 ---> SV 0495 EL TARIEF- TIJDBASIS              :   10 AE=1 UUR- WERKPLAATS             :    8.55 EURO/AE         8.55 EURO/AE                              8.55 EURO/AE- SPUITERIJ              :    8.55 EURO/AE TEKSTZONE-CODES                     SCHADENET  VAN DEN BRUG HEERENVEEN                        VENUS 7 C 8448 CE  HEERENVEEN             REK-NR: 315744375      IBAN: NL75RABO0315744375 C O N T R O L E  -  G E G E V E N S   NR  14509039               11.12.2026- ACTIEVE CODES          :  20   12.00 /  51   90.00 /  90   12.00                            93   45.00 / 123    0.23 ONDERDELEN- PRIJSLIJST VAN         : 13.05.2026- OND.PRIJSDATUM MASTER  : 13.05.2026 SPUITWERK SPUIT-MAT PRIJSDATUM     : 19.06.2026- REPARATIE-/CONTR.-INFO : SV 0471    / SV 0741    / SV 0742    / SV 0761                           SV 0762    / SV 3532    / SV10283    / SV10300                           SV12583    / SV14080    / S  1521    / S  1522                           S  1822 AANTAL POSITIES- INGEVOERD              :     40- VERWERKT               :     76 TOTAAL EINDCALCULATIE ARBEID:  2 120.40 SPUIT:  2 177.98 DELEN:  5 500.00 REPKOS:  9 887.85   BTW:  2 076.45 INCL.: 11 964.30 OVERZICHT INVOERGEGEVENS : V  0471        V  0741        V  0742        V  0761        V  0762 V  0561        V  0562        V  0340        V  0410        V  0343 V  0339        V  0321        V  0322        V  0283        V  0299 V  0431        V  0300        V  0391        V  0475        V  0476 V  0930        V  4465        V  7761        V  7754        V  7753 GV 3532        V  2583        V  3151        V  3282        V  4080 S  1822        B  1862        S  1522        S  1521        B  1737 B  1738        B  1562        B  1561        B  1625        B  1626

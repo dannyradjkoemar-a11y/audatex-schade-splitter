@@ -10,6 +10,7 @@ import {
 } from '../types/audatex';
 import { formatEuro, formatAE } from '../utils/calculator';
 import { exportFinancieelRapportPdf } from '../utils/pdfExporter';
+import { copyToClipboard } from '../utils/clipboard';
 import { 
   Printer, 
   Download, 
@@ -154,17 +155,29 @@ export const FinancieelRapport: React.FC<FinancieelRapportProps> = ({
       ['Toelichting', soleraInfo.advies]
     ];
 
-    const csvContent = 'data:text/csv;charset=utf-8,' + csvRows.map(e => e.join(';')).join('\n');
-    const encodedUri = encodeURI(csvContent);
+    const escapeCsvCell = (value: unknown): string => {
+      const str = value === undefined || value === null ? '' : String(value);
+      if (/[;"\r\n]/.test(str)) {
+        return `"${str.replace(/"/g, '""')}"`;
+      }
+      return str;
+    };
+
+    const csvBody = csvRows.map(row => row.map(escapeCsvCell).join(';')).join('\r\n');
+    const blob = new Blob(['\uFEFF' + csvBody], { type: 'text/csv;charset=utf-8;' });
+    const objectUrl = URL.createObjectURL(blob);
+    const safePlate = (meta.kenteken || 'dossier').replace(/[^A-Za-z0-9-]/g, '');
+    const safeCalc = (meta.calculatienummer || 'rapport').replace(/[^A-Za-z0-9-]/g, '');
     const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `audatex_split_${meta.kenteken}_${meta.calculatienummer}.csv`);
+    link.setAttribute('href', objectUrl);
+    link.setAttribute('download', `audatex_split_${safePlate}_${safeCalc}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
   };
 
-  const handleCopyEmailSummary = () => {
+  const handleCopyEmailSummary = async () => {
     const zonesSummary = displayZones
       .map((z, idx) => {
         const zd = zones[z];
@@ -201,9 +214,11 @@ Advies: ${soleraInfo.advies}
 
 Gegenereerd via Audatex Schade Calculatie Splitter conform Solera AZT-richtlijnen.`;
 
-    navigator.clipboard?.writeText(text).catch(() => {});
-    setCopiedEmail(true);
-    setTimeout(() => setCopiedEmail(false), 2500);
+    const ok = await copyToClipboard(text);
+    if (ok) {
+      setCopiedEmail(true);
+      setTimeout(() => setCopiedEmail(false), 2500);
+    }
   };
 
   return (

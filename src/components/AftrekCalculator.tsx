@@ -7,6 +7,7 @@ import {
   Laksysteem,
   AZT_VOORBEREIDINGSTIJDEN
 } from '../utils/aztTable';
+import { copyToClipboard } from '../utils/clipboard';
 import { Copy, Check, Info, Calculator } from 'lucide-react';
 
 interface AftrekCalculatorProps {
@@ -169,10 +170,12 @@ export const AftrekCalculator: React.FC<AftrekCalculatorProps> = ({
     ? `TZ 143: Aftrek spuitbedrag -${aftrekResultaat.totaalAftrekBedragTZ143.toFixed(2)} EUR (${aftrekResultaat.aftrekVoorbereidingstijdAE > 0 ? `${aftrekResultaat.aftrekVoorbereidingstijdAE} AE VBT` : ''}${aftrekResultaat.dubbeleMateriaalconstanteAftrek > 0 ? ` + materiaalconstante -€${aftrekResultaat.dubbeleMateriaalconstanteAftrek.toFixed(2)}` : ''})`
     : `TZ 143: Geen aftrek noodzakelijk`;
 
-  const handleCopyTZ = () => {
-    navigator.clipboard?.writeText(tz143Tekst).catch(() => {});
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2500);
+  const handleCopyTZ = async () => {
+    const ok = await copyToClipboard(tz143Tekst);
+    if (ok) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    }
   };
 
   return (
@@ -210,8 +213,9 @@ export const AftrekCalculator: React.FC<AftrekCalculatorProps> = ({
               <input
                 type="number"
                 step="0.5"
+                min="0"
                 value={spuittarief}
-                onChange={(e) => setSpuittarief(parseFloat(e.target.value) || 0)}
+                onChange={(e) => setSpuittarief(Math.max(0, parseFloat(e.target.value) || 0))}
                 className="w-16 bg-slate-50 border border-slate-300 rounded px-1.5 py-0.5 text-xs text-slate-900 text-right font-mono font-semibold"
               />
               <span className="text-slate-500 text-[10px]">€/u</span>
@@ -227,7 +231,7 @@ export const AftrekCalculator: React.FC<AftrekCalculatorProps> = ({
                 min="0"
                 max="100"
                 value={kortingPerc}
-                onChange={(e) => setKortingPerc(parseFloat(e.target.value) || 0)}
+                onChange={(e) => setKortingPerc(Math.max(0, Math.min(100, parseFloat(e.target.value) || 0)))}
                 className="w-12 bg-slate-50 border border-slate-300 rounded px-1.5 py-0.5 text-xs text-slate-900 text-right font-mono font-semibold"
               />
               <span className="text-slate-500 text-[10px]">%</span>
@@ -284,7 +288,7 @@ export const AftrekCalculator: React.FC<AftrekCalculatorProps> = ({
                   type="number"
                   min="0"
                   value={schade1.voorbereidingstijdAE}
-                  onChange={(e) => setSchade1({ ...schade1, voorbereidingstijdAE: parseInt(e.target.value) || 0 })}
+                  onChange={(e) => setSchade1({ ...schade1, voorbereidingstijdAE: Math.max(0, parseInt(e.target.value, 10) || 0) })}
                   className="w-full bg-white border border-slate-300 rounded px-2 py-1 text-xs text-slate-900 font-mono font-bold"
                 />
               </div>
@@ -296,7 +300,7 @@ export const AftrekCalculator: React.FC<AftrekCalculatorProps> = ({
                   step="0.1"
                   min="0"
                   value={schade1.materiaalconstante}
-                  onChange={(e) => setSchade1({ ...schade1, materiaalconstante: parseFloat(e.target.value) || 0 })}
+                  onChange={(e) => setSchade1({ ...schade1, materiaalconstante: Math.max(0, parseFloat(e.target.value) || 0) })}
                   className="w-full bg-white border border-slate-300 rounded px-2 py-1 text-xs text-slate-900 font-mono font-bold"
                 />
               </div>
@@ -350,7 +354,7 @@ export const AftrekCalculator: React.FC<AftrekCalculatorProps> = ({
                   type="number"
                   min="0"
                   value={schade2.voorbereidingstijdAE}
-                  onChange={(e) => setSchade2({ ...schade2, voorbereidingstijdAE: parseInt(e.target.value) || 0 })}
+                  onChange={(e) => setSchade2({ ...schade2, voorbereidingstijdAE: Math.max(0, parseInt(e.target.value, 10) || 0) })}
                   className="w-full bg-white border border-slate-300 rounded px-2 py-1 text-xs text-slate-900 font-mono font-bold"
                 />
               </div>
@@ -362,7 +366,7 @@ export const AftrekCalculator: React.FC<AftrekCalculatorProps> = ({
                   step="0.1"
                   min="0"
                   value={schade2.materiaalconstante}
-                  onChange={(e) => setSchade2({ ...schade2, materiaalconstante: parseFloat(e.target.value) || 0 })}
+                  onChange={(e) => setSchade2({ ...schade2, materiaalconstante: Math.max(0, parseFloat(e.target.value) || 0) })}
                   className="w-full bg-white border border-slate-300 rounded px-2 py-1 text-xs text-slate-900 font-mono font-bold"
                 />
               </div>

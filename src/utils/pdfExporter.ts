@@ -171,10 +171,18 @@ export function exportFinancieelRapportPdf(options: PdfExportOptions): void {
   doc.setTextColor(255, 255, 255);
   doc.text('NL', plateX + 3.15, plateY + 7.4, { align: 'center' });
 
+  const plateText = (meta.kenteken || 'ONBEKEND').toUpperCase();
+  const plateMaxTextW = plateW - 8.0;
+  let plateFontSize = 10.8;
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(10.8);
+  doc.setFontSize(plateFontSize);
+  while (plateFontSize > 6.5 && doc.getTextWidth(plateText) > plateMaxTextW) {
+    plateFontSize -= 0.5;
+    doc.setFontSize(plateFontSize);
+  }
+  const fittedPlate = doc.splitTextToSize(plateText, plateMaxTextW)[0] || 'ONBEKEND';
   doc.setTextColor(15, 20, 30);
-  doc.text(meta.kenteken || 'ONBEKEND', plateX + 6.0 + (plateW - 6.0) / 2, plateY + 6.2, {
+  doc.text(fittedPlate, plateX + 6.0 + (plateW - 6.0) / 2, plateY + 6.2, {
     align: 'center'
   });
 
@@ -210,7 +218,7 @@ export function exportFinancieelRapportPdf(options: PdfExportOptions): void {
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(8.5);
     doc.setTextColor(...slate900);
-    const trimmed = doc.splitTextToSize(value || '-', maxW)[0];
+    const trimmed = doc.splitTextToSize(value || '-', maxW)[0] || '-';
     doc.text(trimmed, x, fy + 3.6);
   };
 
@@ -240,7 +248,8 @@ export function exportFinancieelRapportPdf(options: PdfExportOptions): void {
     ]
       .filter(Boolean)
       .join('   •   ');
-    doc.text(rdwSummary, col1X, rdwLineY + 1.5);
+    const fittedRdwSummary = doc.splitTextToSize(rdwSummary, contentWidth - 7)[0] || '';
+    doc.text(fittedRdwSummary, col1X, rdwLineY + 1.5);
   }
 
   y += boxHeight + 6;

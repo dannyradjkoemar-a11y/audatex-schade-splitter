@@ -32,14 +32,63 @@ export const InputSection: React.FC<InputSectionProps> = ({
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [pastedText, setPastedText] = useState<string>('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState<boolean>(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const MAX_FILE_BYTES = 25 * 1024 * 1024;
+  const ALLOWED_EXTENSIONS = ['.pdf', '.txt', '.png', '.jpg', '.jpeg'];
+
+  const validateAndSelectFile = (file: File) => {
+    const lowerName = file.name.toLowerCase();
+    const hasAllowedExt = ALLOWED_EXTENSIONS.some(ext => lowerName.endsWith(ext));
+    const hasAllowedMime =
+      file.type === 'application/pdf' ||
+      file.type.startsWith('text/') ||
+      file.type === 'image/png' ||
+      file.type === 'image/jpeg';
+
+    if (!hasAllowedExt && !hasAllowedMime) {
+      setErrorMsg('Ongeldig bestandstype. Upload een .pdf, .txt, .png of .jpg/.jpeg bestand.');
+      return;
+    }
+    if (file.size === 0) {
+      setErrorMsg('Het geselecteerde bestand is leeg.');
+      return;
+    }
+    if (file.size > MAX_FILE_BYTES) {
+      setErrorMsg('Het bestand is groter dan 25 MB. Gebruik een kleiner bestand of plak de tekst.');
+      return;
+    }
+    setSelectedFile(file);
+    setErrorMsg(null);
+  };
 
   // Handle file selection
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      const file = e.target.files[0];
-      setSelectedFile(file);
-      setErrorMsg(null);
+      validateAndSelectFile(e.target.files[0]);
+    }
+  };
+
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!isDragging) setIsDragging(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+    const file = e.dataTransfer?.files?.[0];
+    if (file) {
+      validateAndSelectFile(file);
     }
   };
 
@@ -326,7 +375,14 @@ export const InputSection: React.FC<InputSectionProps> = ({
 
           <div
             onClick={() => fileInputRef.current?.click()}
-            className="border-2 border-dashed border-slate-300 hover:border-blue-600 rounded-lg p-6 sm:p-8 text-center cursor-pointer bg-slate-50/50 hover:bg-white transition-colors"
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+            className={`border-2 border-dashed rounded-lg p-6 sm:p-8 text-center cursor-pointer transition-colors ${
+              isDragging
+                ? 'border-blue-600 bg-blue-50/70'
+                : 'border-slate-300 hover:border-blue-600 bg-slate-50/50 hover:bg-white'
+            }`}
           >
             <div className="w-10 h-10 mx-auto mb-2.5 rounded bg-blue-50 text-blue-700 flex items-center justify-center border border-blue-200">
               <UploadCloud className="w-5 h-5" />

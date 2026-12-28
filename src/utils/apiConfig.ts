@@ -90,10 +90,14 @@ export function buildStaticMarktFallback(params: {
   const basisVoorCorrectie = verkoopDealerBovag / (1 + kmCorrectiePerc / 100);
   const kmCorrectieBedrag = Math.round((verkoopDealerBovag - basisVoorCorrectie) / 10) * 10;
 
-  const mpSearchUrl = `https://www.marktplaats.nl/l/auto-s/${makeSlug}/q/${encodeURIComponent(shortModel)}/#f:constructionYearFrom:${bouwjaarMin},constructionYearTo:${bouwjaarMax},mileageFrom:${kmMin},mileageTo:${kmMax}`;
-  const as24Url = `https://www.autoscout24.nl/lst/${makeSlug}/${modelSlug}?fregfrom=${bouwjaarMin}&fregto=${bouwjaarMax}&kmfrom=${kmMin}&kmto=${kmMax}&cy=NL&atype=C`;
-  const gaspedaalUrl = `https://www.gaspedaal.nl/${makeSlug}/${modelSlug}?bmin=${bouwjaarMin}&bmax=${bouwjaarMax}&kmin=${kmMin}&kmax=${kmMax}`;
-  const autotrackUrl = `https://www.autotrack.nl/aanbod?zoekopdracht=${encodeURIComponent(queryText)}&bouwjaar-van=${bouwjaarMin}&bouwjaar-tot=${bouwjaarMax}&kilometerstand-van=${kmMin}&kilometerstand-tot=${kmMax}`;
+  const shortModelSlug = shortModel.split(/\s+/)[0]?.toLowerCase().replace(/[^a-z0-9]+/g, '-') || modelSlug;
+  const mpSearchUrl =
+    `https://www.marktplaats.nl/l/auto-s/#q:${encodeURIComponent(queryText)}` +
+    `|constructionYearFrom:${bouwjaarMin}|constructionYearTo:${bouwjaarMax}` +
+    `|mileageFrom:${kmMin}|mileageTo:${kmMax}`;
+  const as24Url = `https://www.autoscout24.nl/lst/${makeSlug}/${modelSlug}?fregfrom=${bouwjaarMin}&fregto=${bouwjaarMax}&kmfrom=${kmMin}&kmto=${kmMax}&cy=NL&ustate=N%2CU`;
+  const gaspedaalUrl = `https://www.gaspedaal.nl/${makeSlug}/${modelSlug}?bmin=${bouwjaarMin}&bmax=${bouwjaarMax}&kmmin=${kmMin}&kmmax=${kmMax}`;
+  const autotrackUrl = `https://www.autotrack.nl/aanbod?merk=${encodeURIComponent(makeSlug)}&model=${encodeURIComponent(shortModelSlug)}&bouwjaarVan=${bouwjaarMin}&bouwjaarTot=${bouwjaarMax}&kilometerstandVan=${kmMin}&kilometerstandTot=${kmMax}`;
 
   return {
     zoekCriteria: {

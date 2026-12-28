@@ -70,9 +70,19 @@ export const SchadeVisuals: React.FC<SchadeVisualsProps> = ({
   const totalRest = totaal.bedragKleinMateriaal + totaal.bedragMilieu + (totaal.bedragBijkomend || 0);
   const nettoBase = Math.max(0.01, totaal.subtotaalNetto);
 
-  const pctArbeid = Math.round((totalArbeid / nettoBase) * 100);
-  const pctOnderdelen = Math.round((totalOnderdelen / nettoBase) * 100);
-  const pctLak = Math.round((totalLak / nettoBase) * 100);
+  const rawArbeidPct = Math.max(0, (totalArbeid / nettoBase) * 100);
+  const rawOnderdelenPct = Math.max(0, (totalOnderdelen / nettoBase) * 100);
+  const rawLakPct = Math.max(0, (totalLak / nettoBase) * 100);
+  const rawRestPct = Math.max(0, (totalRest / nettoBase) * 100);
+  const barSum = rawArbeidPct + rawOnderdelenPct + rawLakPct + rawRestPct || 1;
+  const barArbeidW = (rawArbeidPct / barSum) * 100;
+  const barOnderdelenW = (rawOnderdelenPct / barSum) * 100;
+  const barLakW = (rawLakPct / barSum) * 100;
+  const barRestW = Math.max(0, 100 - barArbeidW - barOnderdelenW - barLakW);
+
+  const pctArbeid = Math.round(rawArbeidPct);
+  const pctOnderdelen = Math.round(rawOnderdelenPct);
+  const pctLak = Math.round(rawLakPct);
   const pctRest = Math.max(0, 100 - pctArbeid - pctOnderdelen - pctLak);
 
   const aeDisplayZones = actieveZones.length > 0 ? actieveZones : [schade1Zone, schade2Zone];
@@ -121,7 +131,11 @@ export const SchadeVisuals: React.FC<SchadeVisualsProps> = ({
             src={(() => {
               const raw = '/assets/aistudio/Technische_blauwdruk_van_moderne_sedan_846ffc14.png';
               if (raw.startsWith('data:')) return raw;
-              const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
+              const baseUrl =
+                typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.BASE_URL
+                  ? import.meta.env.BASE_URL
+                  : '/';
+              const base = baseUrl.replace(/\/+$/, '');
               return `${base}${raw}`;
             })()}
             alt="Technische blauwdruk van moderne sedan — schadeverdeling over alle 6 voertuigzones"
@@ -394,29 +408,29 @@ export const SchadeVisuals: React.FC<SchadeVisualsProps> = ({
           <div className="h-6 w-full bg-slate-100 rounded-md overflow-hidden flex border border-slate-200/80">
             <div
               className="bg-blue-600 flex items-center justify-center text-[10px] font-mono font-bold text-white transition-all duration-300"
-              style={{ width: `${pctArbeid}%` }}
+              style={{ width: `${barArbeidW}%` }}
               title={`Arbeidsloon: ${formatEuro(totalArbeid)} (${pctArbeid}%)`}
             >
               {pctArbeid >= 12 ? `${pctArbeid}%` : ''}
             </div>
             <div
               className="bg-slate-800 flex items-center justify-center text-[10px] font-mono font-bold text-white transition-all duration-300"
-              style={{ width: `${pctOnderdelen}%` }}
+              style={{ width: `${barOnderdelenW}%` }}
               title={`Onderdelen: ${formatEuro(totalOnderdelen)} (${pctOnderdelen}%)`}
             >
               {pctOnderdelen >= 12 ? `${pctOnderdelen}%` : ''}
             </div>
             <div
               className="bg-amber-500 flex items-center justify-center text-[10px] font-mono font-bold text-white transition-all duration-300"
-              style={{ width: `${pctLak}%` }}
+              style={{ width: `${barLakW}%` }}
               title={`Spuitmateriaal + AZT: ${formatEuro(totalLak)} (${pctLak}%)`}
             >
               {pctLak >= 10 ? `${pctLak}%` : ''}
             </div>
-            {pctRest > 0 && (
+            {barRestW > 0.05 && (
               <div
                 className="bg-slate-400 flex items-center justify-center text-[10px] font-mono font-bold text-white transition-all duration-300"
-                style={{ width: `${pctRest}%` }}
+                style={{ width: `${barRestW}%` }}
                 title={`Overige toeslagen: ${formatEuro(totalRest)} (${pctRest}%)`}
               />
             )}

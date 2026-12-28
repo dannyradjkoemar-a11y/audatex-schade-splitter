@@ -47,7 +47,7 @@ export function formatDutchPlate(input: string): string {
 export function calculateIndicativeDagwaarde(
   catalogusprijs: number, 
   datumEersteToelating?: string
-): RdwVoertuigData['indicatieveDagwaarde'] {
+): NonNullable<RdwVoertuigData['indicatieveDagwaarde']> {
   let year = new Date().getFullYear();
   let month = 1;
   let day = 1;
@@ -132,8 +132,7 @@ export async function lookupRdwVehicle(rawKenteken: string): Promise<RdwVoertuig
       return {
         kenteken: clean,
         geformatteerdKenteken: formatDutchPlate(clean),
-        gevonden: false,
-        indicatieveDagwaarde: calculateIndicativeDagwaarde(0)
+        gevonden: false
       };
     }
 
@@ -158,12 +157,16 @@ export async function lookupRdwVehicle(rawKenteken: string): Promise<RdwVoertuig
       const apkDate = new Date(
         parseInt(vervaldatumApk.substring(0, 4), 10),
         parseInt(vervaldatumApk.substring(4, 6), 10) - 1,
-        parseInt(vervaldatumApk.substring(6, 8), 10)
+        parseInt(vervaldatumApk.substring(6, 8), 10),
+        23,
+        59,
+        59,
+        999
       );
-      apkGeldig = apkDate.getTime() > Date.now();
+      apkGeldig = apkDate.getTime() >= Date.now();
     }
 
-    // 2. Brandstof ophalen met 2.5s timeout
+    // 2. Brandstof ophalen met 2.5s timeout (meerdere rijen bij hybride voertuigen samenvoegen)
     let brandstof = 'Onbekend';
     try {
       const fuelRes = await fetch(`https://opendata.rdw.nl/resource/8ys7-d773.json?kenteken=${encodeURIComponent(clean)}`, {
@@ -172,7 +175,16 @@ export async function lookupRdwVehicle(rawKenteken: string): Promise<RdwVoertuig
       if (fuelRes.ok) {
         const fuelList: any[] = await fuelRes.json();
         if (fuelList && fuelList.length > 0) {
-          brandstof = fuelList[0].brandstof_omschrijving || 'Onbekend';
+          const uniqueFuels = Array.from(
+            new Set(
+              fuelList
+                .map(f => String(f?.brandstof_omschrijving || '').trim())
+                .filter(Boolean)
+            )
+          );
+          if (uniqueFuels.length > 0) {
+            brandstof = uniqueFuels.join(' / ');
+          }
         }
       }
     } catch {

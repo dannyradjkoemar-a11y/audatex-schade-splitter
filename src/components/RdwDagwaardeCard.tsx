@@ -100,10 +100,24 @@ export const RdwDagwaardeCard: React.FC<RdwDagwaardeCardProps> = ({
     }
   }, [kilometerstand]);
 
+  const safeHref = (url?: string): string => {
+    if (!url) return '#';
+    const trimmed = url.trim();
+    if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith('/')) {
+      return trimmed;
+    }
+    return '#';
+  };
+
   const handleRefresh = async () => {
+    const candidate = (customPlate || kenteken || '').trim();
+    const cleaned = candidate.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+    if (!cleaned || cleaned === 'ONBEKEND' || cleaned.length < 5 || cleaned.length > 8) {
+      return;
+    }
     setIsRefreshing(true);
     try {
-      await onRefreshRdw(customPlate || kenteken);
+      await onRefreshRdw(candidate);
       setShowPlateInput(false);
     } finally {
       setIsRefreshing(false);
@@ -112,7 +126,11 @@ export const RdwDagwaardeCard: React.FC<RdwDagwaardeCardProps> = ({
 
   const handleTriggerMarktSearch = async (e: React.FormEvent) => {
     e.preventDefault();
-    const yr = parseInt(searchYear, 10) || resolvedDefaultYear;
+    const maxYear = new Date().getFullYear() + 1;
+    const rawYr = parseInt(searchYear, 10);
+    const yr = Number.isFinite(rawYr)
+      ? Math.max(1985, Math.min(maxYear, rawYr))
+      : resolvedDefaultYear;
     const km = Math.max(0, parseInt(searchKm.replace(/[^0-9]/g, ''), 10) || 0);
     setSourceFilter('alle');
     setShowAllListings(false);
@@ -641,7 +659,7 @@ export const RdwDagwaardeCard: React.FC<RdwDagwaardeCardProps> = ({
                     </a>
                   )}
                   <a
-                    href={marktVergelijking.anwbKoerslijst.koerslijstUrl}
+                    href={safeHref(marktVergelijking.anwbKoerslijst.koerslijstUrl)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold bg-white hover:bg-amber-50 text-slate-800 border border-amber-300 transition-colors whitespace-nowrap"
@@ -798,7 +816,7 @@ export const RdwDagwaardeCard: React.FC<RdwDagwaardeCardProps> = ({
                       {marktVergelijking.anwbKoerslijst.groundingBronnen.map((src, i) => (
                         <a
                           key={i}
-                          href={src.uri}
+                          href={safeHref(src.uri)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 text-blue-700 hover:underline truncate max-w-[220px]"
@@ -849,7 +867,7 @@ export const RdwDagwaardeCard: React.FC<RdwDagwaardeCardProps> = ({
                         {b.bron} ({b.aantalGevonden})
                       </button>
                       <a
-                        href={b.zoekUrl}
+                        href={safeHref(b.zoekUrl)}
                         target="_blank"
                         rel="noopener noreferrer"
                         title={`Open ${b.bron} met deze bouwjaar- en km-filters`}
@@ -916,7 +934,7 @@ export const RdwDagwaardeCard: React.FC<RdwDagwaardeCardProps> = ({
                           </td>
                           <td className="py-2 px-3 text-right whitespace-nowrap">
                             <a
-                              href={ad.url}
+                              href={safeHref(ad.url)}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="inline-flex items-center gap-1 text-blue-700 hover:text-blue-900 font-semibold"

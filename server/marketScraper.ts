@@ -141,6 +141,10 @@ function slugifyForUrl(value: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
+function stripAccents(value: string): string {
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
 function isListingModelMatch(
   titel: string,
   attrModel: string | undefined,
@@ -148,13 +152,18 @@ function isListingModelMatch(
   shortModel: string,
   modelTokens: string[]
 ): boolean {
-  const hay = `${titel} ${attrModel || ''}`.toLowerCase();
-  const makeLower = make.toLowerCase();
+  const hay = stripAccents(`${titel} ${attrModel || ''}`.toLowerCase());
+  const makeLower = stripAccents(make.toLowerCase());
 
-  if (makeLower && !hay.includes(makeLower) && makeLower !== 'volkswagen') {
-    return false;
-  }
-  if (makeLower === 'volkswagen' && !hay.includes('volkswagen') && !/\bvw\b/.test(hay)) {
+  if (makeLower === 'volkswagen') {
+    if (!hay.includes('volkswagen') && !/\bvw\b/.test(hay)) {
+      return false;
+    }
+  } else if (makeLower === 'mercedes-benz') {
+    if (!hay.includes('mercedes')) {
+      return false;
+    }
+  } else if (makeLower && !hay.includes(makeLower)) {
     return false;
   }
 
@@ -379,8 +388,10 @@ async function scrapeMarktplaats(params: {
         brandstof,
         transmissie,
         plaats,
-        url: vipUrl.startsWith('http') ? vipUrl : `https://www.marktplaats.nl${vipUrl}`,
-        afbeeldingUrl,
+        url: /^https?:\/\//i.test(vipUrl)
+          ? vipUrl
+          : `https://www.marktplaats.nl${vipUrl.startsWith('/') ? '' : '/'}${vipUrl}`,
+        afbeeldingUrl: afbeeldingUrl && /^https?:\/\//i.test(String(afbeeldingUrl)) ? String(afbeeldingUrl) : undefined,
         matchScore: computeMatchScore(
           { titel, bouwjaar, kilometerstand: km, brandstof },
           {
@@ -513,8 +524,10 @@ async function scrapeAutoScout24(params: {
         brandstof,
         transmissie,
         plaats,
-        url: listingUrl.startsWith('http') ? listingUrl : `https://www.autoscout24.nl${listingUrl}`,
-        afbeeldingUrl: a.images?.[0] || undefined,
+        url: /^https?:\/\//i.test(listingUrl)
+          ? listingUrl
+          : `https://www.autoscout24.nl${listingUrl.startsWith('/') ? '' : '/'}${listingUrl}`,
+        afbeeldingUrl: a.images?.[0] && /^https?:\/\//i.test(String(a.images[0])) ? String(a.images[0]) : undefined,
         matchScore: computeMatchScore(
           { titel, bouwjaar, kilometerstand: km, brandstof },
           {

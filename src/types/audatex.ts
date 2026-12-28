@@ -182,7 +182,7 @@ export interface RdwVoertuigData {
   massaLedigVoertuig?: number;
   
   // Dagwaarde indicatie
-  indicatieveDagwaarde: {
+  indicatieveDagwaarde?: {
     geschat: number;
     laag: number;
     hoog: number;

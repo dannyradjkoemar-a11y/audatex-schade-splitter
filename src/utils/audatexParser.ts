@@ -335,6 +335,7 @@ export function categorizeSector(description: string, code?: string): SectieType
     lower.includes('voorbalk') ||
     lower.includes('slotplaat') ||
     lower.includes('slotbalk') ||
+    lower.includes('slotsteun') ||
     /\btraverse\s+v\b/.test(lower) ||
     /\bradar\s+v\b/.test(lower)
   ) {
@@ -371,6 +372,7 @@ export function categorizeSector(description: string, code?: string): SectieType
   const sideLR = detectSideLR(description);
   const isExplicitSidePart =
     lower.includes('portier') ||
+    /\bport\b/.test(lower) ||
     lower.includes('deur') ||
     lower.includes('schuifdeur') ||
     lower.includes('buitenspiegel') ||
@@ -636,6 +638,28 @@ export function parseAudatexReport(rawText: string): AnalyseResultaat | null {
     return null;
   }
 
+  // Normaliseer veelvoorkomende PDF-kopieerartefacten:
+  // 1) Gebroken bedrag op einde regel (bijv. "17.1\n0---" -> "17.10\n---")
+  // 2) Voettekst / OMVAT / opmerking direct achter een bedrag geplakt op dezelfde regel
+  const normalizedText = rawText
+    .replace(/(\d+[.,]\d)\r?\n(\d)(?=-{3,}|\s|$)/g, '$1$2\n')
+    .replace(
+      /(\b\d{1,3}(?:\s\d{3})*[.,]\d{2}\*?)[ \t]+((?:OMVAT:|ZONDER:|SCHADENET\b|AUTOSCHADE\b|A\.A\.S\.|\([A-Z]))/g,
+      '$1\n$2'
+    )
+    .replace(
+      /([A-Za-z0-9\)\.])(?=-{10,})/g,
+      '$1\n'
+    )
+    .replace(
+      /(\b[0-9]{1,3}(?:\s[0-9]{3})*[.,][0-9]{2})[ \t]+(S\s*C\s*H\s*A\s*D\s*E\s*-\s*C\s*A\s*L\s*C\s*U\s*L\s*A\s*T\s*I\s*E\b)/g,
+      '$1\n$2'
+    )
+    .replace(
+      /(IBAN:\s*[A-Z0-9]+)[ \t]+(S\s*C\s*H\s*A\s*D\s*E\s*-\s*C\s*A\s*L\s*C\s*U\s*L\s*A\s*T\s*I\s*E\b)/g,
+      '$1\n$2'
+    );
+
   // 1. Voertuig & Dossier Metadata
   let kenteken = 'ONBEKEND';
   const kentMatch = rawText.match(/KENT(?:EKEN)?\.?\s*[:\s]+([0-9A-Z-]{5,10})/i) || 
@@ -808,18 +832,18 @@ export function parseAudatexReport(rawText: string): AnalyseResultaat | null {
   const spuitMateriaalPosten: SpuitMateriaalSplitPost[] = [];
 
   const paintHeaderMatch =
-    rawText.match(/S\s*P\s*U\s*I\s*T\s*W\s*E\s*R\s*K\s+SYSTEEM\s+AZT/i) ||
-    rawText.match(/^\s*S\s*P\s*U\s*I\s*T\s*W\s*E\s*R\s*K\s*$/im);
+    normalizedText.match(/S\s*P\s*U\s*I\s*T\s*W\s*E\s*R\s*K\s+\(?SYSTEEM\s+(?:AZT|AUDATEX)/i) ||
+    normalizedText.match(/^\s*S\s*P\s*U\s*I\s*T\s*W\s*E\s*R\s*K\s*$/im);
   const paintHeaderIndex = paintHeaderMatch ? (paintHeaderMatch.index ?? -1) : -1;
   const eindCalcAfterPaintRe = /^\s*E\s+I\s+N\s+D\s+C\s+A\s+L\s+C\s+U\s+L\s+A\s+T\s+I\s+E\b/im;
-  const afterPaintText = paintHeaderIndex !== -1 ? rawText.slice(paintHeaderIndex) : '';
+  const afterPaintText = paintHeaderIndex !== -1 ? normalizedText.slice(paintHeaderIndex) : '';
   const eindAfterPaintMatch = afterPaintText.match(eindCalcAfterPaintRe);
   const paintBlock = paintHeaderIndex !== -1
-    ? rawText.slice(
+    ? normalizedText.slice(
         paintHeaderIndex,
         eindAfterPaintMatch && eindAfterPaintMatch.index !== undefined
           ? paintHeaderIndex + eindAfterPaintMatch.index
-          : paintHeaderIndex + 4000
+          : paintHeaderIndex + 6000
       )
     : '';
 
@@ -970,19 +994,19 @@ export function parseAudatexReport(rawText: string): AnalyseResultaat | null {
   let regelsIndex = 1;
 
   // TABEL 1: O N D E R D E L E N
-  const partsHeaderIndex = rawText.indexOf('PRIJSLIJST VAN') !== -1
-    ? rawText.indexOf('PRIJSLIJST VAN')
-    : rawText.search(/O\s*N\s*D\s*E\s*R\s*D\s*E\s*L\s*E\s*N/i);
+  const partsHeaderIndex = normalizedText.indexOf('PRIJSLIJST VAN') !== -1
+    ? normalizedText.indexOf('PRIJSLIJST VAN')
+    : normalizedText.search(/O\s*N\s*D\s*E\s*R\s*D\s*E\s*L\s*E\s*N/i);
   if (partsHeaderIndex !== -1) {
-    const afterParts = rawText.slice(partsHeaderIndex);
+    const afterParts = normalizedText.slice(partsHeaderIndex);
     const stopPartsMatch = afterParts.match(
       /\r?\n\s*(?:A\s*R\s*B\s*E\s*I\s*D\s*S\s*L\s*O\s*O\s*N|ARB\.?\s*POS\.?\s*NR|S\s*P\s*U\s*I\s*T\s*W\s*E\s*R\s*K|E\s*I\s*N\s*D\s*C\s*A\s*L\s*C\s*U\s*L\s*A\s*T\s*I\s*E)/i
     );
     const endPartsIdx =
       stopPartsMatch && stopPartsMatch.index !== undefined
         ? partsHeaderIndex + stopPartsMatch.index
-        : Math.min(rawText.length, partsHeaderIndex + 4000);
-    const partsBlock = rawText.slice(partsHeaderIndex, endPartsIdx);
+        : Math.min(normalizedText.length, partsHeaderIndex + 6000);
+    const partsBlock = normalizedText.slice(partsHeaderIndex, endPartsIdx);
     const pLines = partsBlock.split(/\r?\n/);
 
     for (const pLine of pLines) {
@@ -1033,10 +1057,10 @@ export function parseAudatexReport(rawText: string): AnalyseResultaat | null {
   }
 
   // TABEL 2: A R B E I D S L O O N  (ondersteunt zowel 'A R B E I D S L O O N TIJDBASIS' als 'ARB.POS.NR/ SPECIFICATIE HERSTELWERKZAAMHEDEN')
-  const eindCalcMatch = rawText.match(/^\s*E\s+I\s+N\s+D\s+C\s+A\s+L\s+C\s+U\s+L\s+A\s+T\s+I\s+E\b/im);
+  const eindCalcMatch = normalizedText.match(/^\s*E\s+I\s+N\s+D\s+C\s+A\s+L\s+C\s+U\s+L\s+A\s+T\s+I\s+E\b/im);
   const eindCalcIdxAll = eindCalcMatch?.index ?? -1;
-  const laborLimit = eindCalcIdxAll !== -1 ? eindCalcIdxAll : rawText.length;
-  const preEindText = rawText.slice(0, laborLimit);
+  const laborLimit = eindCalcIdxAll !== -1 ? eindCalcIdxAll : normalizedText.length;
+  const preEindText = normalizedText.slice(0, laborLimit);
 
   const laborHeaderCandidates = [
     preEindText.match(/A\s*R\s*B\s*E\s*I\s*D\s*S\s*L\s*O\s*O\s*N\s+TIJDBASIS/i),
@@ -1051,10 +1075,10 @@ export function parseAudatexReport(rawText: string): AnalyseResultaat | null {
     const endCandidates = [
       paintHeaderIndex > laborHeaderIndex ? paintHeaderIndex : Infinity,
       eindCalcIdxAll > laborHeaderIndex ? eindCalcIdxAll : Infinity,
-      laborHeaderIndex + 10000
+      laborHeaderIndex + 15000
     ];
-    const laborEndIdx = Math.min(...endCandidates, rawText.length);
-    const laborBlock = rawText.slice(laborHeaderIndex, laborEndIdx);
+    const laborEndIdx = Math.min(...endCandidates, normalizedText.length);
+    const laborBlock = normalizedText.slice(laborHeaderIndex, laborEndIdx);
     const lLines = laborBlock.split(/\r?\n/);
 
     let currentLaborItem: CalculatieRegel | null = null;
@@ -1065,7 +1089,7 @@ export function parseAudatexReport(rawText: string): AnalyseResultaat | null {
       }
     };
     const isPageNoise = (txt: string) =>
-      /SPECIFICATIE\s+HERSTELWERKZAAMHEDEN|TARIEF\/KL|ARB\.?\s*POS\.?\s*NR|^CODE-NR\s+LOON|SYSTEEM\s+AUDATEX|^Pagina\s+\d+\s+van\s+\d+|^--\s*\d+\s+of\s+\d+\s*--|S\s*C\s*H\s*A\s*D\s*E\s*-\s*C\s*A\s*L\s*C|TIJDBASIS\s+\d+\s+AE|BLAD\s+\d+|SCHADENET|AUTOSCHADE|^[_=]{4,}|^TEL:\s*|^EMAIL:|^IBAN:|^\d{6,}$/i.test(
+      /SPECIFICATIE\s+HERSTELWERKZAAMHEDEN|TARIEF\/KL|ARB\.?\s*POS\.?\s*NR|^CODE-NR\s+LOON|SYSTEEM\s+AUDATEX|^Pagina\s+\d+\s+van\s+\d+|^--\s*\d+\s+of\s+\d+\s*--|S\s*C\s*H\s*A\s*D\s*E\s*-\s*C\s*A\s*L\s*C|TIJDBASIS\s+\d+\s+AE|BLAD\s+\d+|SCHADENET|AUTOSCHADE|^[_=]{4,}|^TEL:\s*|^EMAIL:|^IBAN:|^\d{6,}$|^TOTAAL\s+10\s*AE\/UUR/i.test(
         txt.trim()
       );
 
